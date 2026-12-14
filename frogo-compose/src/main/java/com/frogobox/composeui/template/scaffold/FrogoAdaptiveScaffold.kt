@@ -3,11 +3,17 @@ package com.frogobox.composeui.template.scaffold
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /**
@@ -40,6 +46,9 @@ fun FrogoAdaptiveScaffold(
     navigationRail: @Composable () -> Unit = {},
     navigationDrawer: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
+    snackbarHost: @Composable () -> Unit = {},
+    containerColor: Color = MaterialTheme.colorScheme.background,
+    contentWindowInsets: WindowInsets = ScaffoldDefaults.contentWindowInsets,
     content: @Composable (paddingValues: PaddingValues, windowSizeClass: FrogoWindowWidthSizeClass) -> Unit
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -56,7 +65,10 @@ fun FrogoAdaptiveScaffold(
                     modifier = Modifier.fillMaxSize(),
                     topBar = topBar,
                     bottomBar = bottomBar,
-                    floatingActionButton = floatingActionButton
+                    snackbarHost = snackbarHost,
+                    floatingActionButton = floatingActionButton,
+                    containerColor = containerColor,
+                    contentWindowInsets = contentWindowInsets
                 ) { innerPadding ->
                     content(innerPadding, windowSizeClass)
                 }
@@ -64,6 +76,8 @@ fun FrogoAdaptiveScaffold(
 
             FrogoWindowWidthSizeClass.Medium -> {
                 // Foldable / Small Tablet layout: NavigationRail on side + TopBar
+                // Avoid double-consuming start insets on the inner Scaffold alongside NavigationRail
+                val innerInsets = contentWindowInsets.only(WindowInsetsSides.Vertical + WindowInsetsSides.End)
                 Row(modifier = Modifier.fillMaxSize()) {
                     navigationRail()
                     Scaffold(
@@ -71,7 +85,10 @@ fun FrogoAdaptiveScaffold(
                             .weight(1f)
                             .fillMaxHeight(),
                         topBar = topBar,
-                        floatingActionButton = floatingActionButton
+                        snackbarHost = snackbarHost,
+                        floatingActionButton = floatingActionButton,
+                        containerColor = containerColor,
+                        contentWindowInsets = innerInsets
                     ) { innerPadding ->
                         content(innerPadding, windowSizeClass)
                     }
@@ -80,6 +97,8 @@ fun FrogoAdaptiveScaffold(
 
             FrogoWindowWidthSizeClass.Expanded -> {
                 // Large Tablet / Desktop layout: Permanent NavigationDrawer on side
+                // Avoid double-consuming start insets on the inner Scaffold alongside NavigationDrawer
+                val innerInsets = contentWindowInsets.only(WindowInsetsSides.Vertical + WindowInsetsSides.End)
                 Row(modifier = Modifier.fillMaxSize()) {
                     navigationDrawer()
                     Scaffold(
@@ -87,7 +106,10 @@ fun FrogoAdaptiveScaffold(
                             .weight(1f)
                             .fillMaxHeight(),
                         topBar = topBar,
-                        floatingActionButton = floatingActionButton
+                        snackbarHost = snackbarHost,
+                        floatingActionButton = floatingActionButton,
+                        containerColor = containerColor,
+                        contentWindowInsets = innerInsets
                     ) { innerPadding ->
                         content(innerPadding, windowSizeClass)
                     }

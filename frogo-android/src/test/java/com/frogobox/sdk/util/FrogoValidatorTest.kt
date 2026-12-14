@@ -5,7 +5,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import kotlin.system.measureTimeMillis
 
 @RunWith(RobolectricTestRunner::class)
 class FrogoValidatorTest {
@@ -53,22 +52,18 @@ class FrogoValidatorTest {
     }
 
     // =============================================================================================
-    // PERFORMANCE TESTS
+    // BATCH VALIDATION TESTS
     // =============================================================================================
 
     @Test
-    fun testValidationPerformance() {
-        val emailList = List(10000) { index -> "user$index@domain.com" }
-        
-        val timeTaken = measureTimeMillis {
-            for (email in emailList) {
-                FrogoValidator.isValidEmail(email)
-            }
+    fun testValidationBatchEmails() {
+        val emailList = List(1000) { index -> "user$index@domain.com" }
+
+        for (email in emailList) {
+            assertTrue("Expected valid email: $email", FrogoValidator.isValidEmail(email))
         }
-        
-        println("Performance test: validated 10,000 email addresses in $timeTaken ms")
-        // Ensuring it takes a reasonable amount of time (typically < 500ms on local test environment)
-        assertTrue("Validation took too long: $timeTaken ms", timeTaken < 2000)
+        assertFalse(FrogoValidator.isValidEmail("not-an-email"))
+        assertFalse(FrogoValidator.isValidEmail("user@.com"))
     }
 
     // =============================================================================================

@@ -1,6 +1,4 @@
 <resources>
-    <string name="title_activity_compose">ComposeActivity</string>
-
     <string name="content_title">Content title</string>
     <string name="content_text">Content text</string>
     <string name="subtext">Sub text</string>
@@ -19,11 +17,8 @@
     <string name="navigate_stack">Go to stack notif</string>
     <string name="send_custom_notification">Send Custom Layout Notification</string>
 
-    <string name="hello_blank_fragment">Hello blank fragment</string>
-
     <string name="app_description">An Android library that prevents your app from being pirated / cracked using Google Play Licensing (LVL), signing certificate protection and more.</string>
 
-    <string name="action_about">About</string>
     <string name="section_utils">Utils</string>
     <string name="section_display">Show Dialog or Activity</string>
 
@@ -38,18 +33,48 @@
     <string name="verify_debug">Verify if app is a debug build</string>
     <string name="verify_emulator">Verify if app is being run in an emulator</string>
 
-    <string name="title_tv">TV Show</string>
-    <string name="title_movie">Movie</string>
-    <string name="title_person">Person</string>
+    <string name="debug_only_feature">Debug-only crash trigger</string>
+    <string name="error_empty_stack_notif_fields">Sender and message must not be empty</string>
+    <string name="notification_permission_denied">Notification permission is required to show notifications</string>
 
-    <string name="title_day">Day</string>
-    <string name="title_week">Week</string>
+    <string name="btn_frogo_sdk">Frogo SDK</string>
+    <string name="btn_frogo_ui">Frogo UI</string>
+    <string name="btn_frogo_compose">Frogo Compose</string>
+    <string name="btn_frogo_compose_ui">Frogo Compose UI</string>
 
-    <string name="title_activity_recycler_compose">RecyclerComposeActivity</string>
+    <string name="btn_menu_notif">Frogo Notification</string>
+    <string name="btn_menu_log">Frogo Log</string>
+    <string name="btn_menu_java_activity">Main Java Activity</string>
+    <string name="btn_menu_view_pager_2">View Pager 2</string>
+    <string name="btn_error_crash">Error Crash</string>
+    <string name="btn_piracy_kotlin">Piracy Checker (Kotlin)</string>
+    <string name="btn_piracy_main">Piracy Checker (Main)</string>
+    <string name="btn_webview_frogobox">Frogobox Github Page</string>
+    <string name="btn_webview_amirisback">Amirisback Github Page</string>
+    <string name="btn_about_us">About Us</string>
 
-    <string name="about_frogobox">Frogobox Software Industry</string>
-    <string name="title_about_us">toolbar_about_us</string>
-    <string name="dummyLong">Lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam veniam similiquevoluptates odit, ipsum laborum architecto distinctio harum, provident fugiat praesentium ex quod doloreslaudantium aliquid quidem placeat incidunt vitae!</string>
-    <string name="dummy">Dummy</string>
-    <string name="title_activity_main">MainActivity</string>
+    <string name="title_frogo_animation">Frogo Animation</string>
+    <string name="desc_frogo_animation">Attention animations, view transitions, and motion presets.</string>
+    <string name="title_frogo_loading_indicator">Frogo Loading Indicator</string>
+    <string name="desc_frogo_loading_indicator">24+ customizable pulse, ball, spin, and line loading indicators.</string>
+
+    <string name="btn_summon_frogolog">Summon FrogoLog</string>
+    <string name="btn_summon_frogolog_toast">Summon FrogoLog with Toast</string>
+    <string name="btn_summon_flog">Summon FLog</string>
+    <string name="btn_summon_flog_toast">Summon FLog with Toast</string>
+
+    <string name="btn_handling_view_visibility">Button Handling View Gone and Visible</string>
+    <string name="text_you_watch_me">You Watch Me</string>
+    <string name="text_sample_view">TextView</string>
+    <string name="btn_click_for_transition">click for transition</string>
+    <string name="btn_show">SHOW</string>
+    <string name="btn_hide">HIDE</string>
+
+    <string name="notif_collapsed_title">New Message!</string>
+    <string name="notif_collapsed_subtitle">Expand to show!</string>
+    <string name="notif_expanded_title">This is a custom notification</string>
+
+    <string name="cd_send_reply">Send reply</string>
+    <string name="cd_open_github">Open GitHub</string>
+    <string name="cd_expanded_notification_image">Expanded notification image</string>
 </resources>

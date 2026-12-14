@@ -48,8 +48,8 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 }
 
                 lint {
-                    abortOnError = false
-                    checkReleaseBuilds = false
+                    abortOnError = true
+                    checkReleaseBuilds = true
                 }
             }
 

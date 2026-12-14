@@ -21,6 +21,9 @@ fun FrogoOutlinedTextField(
     isError: Boolean = false,
     errorMessage: String? = null,
     singleLine: Boolean = true,
+    enabled: Boolean = true,
+    readOnly: Boolean = false,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default
 ) {
@@ -28,6 +31,8 @@ fun FrogoOutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier,
+        enabled = enabled,
+        readOnly = readOnly,
         label = label?.let { { Text(it) } },
         placeholder = placeholder?.let { { Text(it) } },
         leadingIcon = leadingIcon?.let { { Icon(imageVector = it, contentDescription = null) } },
@@ -37,6 +42,7 @@ fun FrogoOutlinedTextField(
             { Text(text = errorMessage) }
         } else null,
         singleLine = singleLine,
+        maxLines = maxLines,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions
     )

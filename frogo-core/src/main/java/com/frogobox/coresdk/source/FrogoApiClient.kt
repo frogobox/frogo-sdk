@@ -22,6 +22,8 @@ import java.util.concurrent.TimeUnit
 
 object FrogoApiClient {
 
+    private val baseClient: OkHttpClient by lazy { OkHttpClient() }
+
     fun clientWithInterceptor(
         timeout: Long? = 30L,
         chuckInterceptor: Interceptor? = null,
@@ -32,7 +34,7 @@ object FrogoApiClient {
             level = if (isDebug) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
         }
 
-        val client = OkHttpClient.Builder()
+        val client = baseClient.newBuilder()
             .readTimeout(timeout ?: 30L, TimeUnit.SECONDS)
             .writeTimeout(timeout ?: 30L, TimeUnit.SECONDS)
             .connectTimeout(timeout ?: 30L, TimeUnit.SECONDS)

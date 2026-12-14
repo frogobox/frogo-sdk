@@ -27,14 +27,22 @@ fun FrogoButton(
         enabled = enabled,
         colors = colors
     ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(ButtonDefaults.IconSize)
-            )
-            Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
-        }
-        Text(text = text)
+        FrogoButtonContent(text = text, icon = icon)
     }
+}
+
+@Composable
+internal fun FrogoButtonContent(
+    text: String,
+    icon: ImageVector?
+) {
+    if (icon != null) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(ButtonDefaults.IconSize)
+        )
+        Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
+    }
+    Text(text = text)
 }

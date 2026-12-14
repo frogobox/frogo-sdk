@@ -50,13 +50,19 @@ class ParticleSystem private constructor(
     private val mInitializers: MutableList<ParticleInitializer>
     private var mAnimator: ValueAnimator? = null
     private var mTimer: Timer? = null
-    private val mTimerTask = ParticleTimerTask(this)
     private val mDpToPxScale: Float
     private val mParentLocation: IntArray
     private var mEmitterXMin = 0
     private var mEmitterXMax = 0
     private var mEmitterYMin = 0
     private var mEmitterYMax = 0
+    private val mAttachStateListener = object : View.OnAttachStateChangeListener {
+        override fun onViewAttachedToWindow(v: View) {}
+        override fun onViewDetachedFromWindow(v: View) {
+            v.removeOnAttachStateChangeListener(this)
+            cancel()
+        }
+    }
 
     private class ParticleTimerTask(ps: ParticleSystem?) : TimerTask() {
         private val mPs: WeakReference<ParticleSystem?>
@@ -109,7 +115,9 @@ class ParticleSystem private constructor(
             if (drawable is BitmapDrawable) {
                 bitmap = drawable.bitmap
             } else {
-                bitmap = createBitmap(drawable.intrinsicWidth, drawable.intrinsicHeight)
+                val width = drawable.intrinsicWidth.coerceAtLeast(1)
+                val height = drawable.intrinsicHeight.coerceAtLeast(1)
+                bitmap = createBitmap(width, height)
                 val canvas = Canvas(bitmap)
                 drawable.setBounds(0, 0, canvas.width, canvas.height)
                 drawable.draw(canvas)
@@ -522,19 +530,22 @@ class ParticleSystem private constructor(
     }
 
     private fun startEmitting(particlesPerSecond: Int) {
+        mTimer?.cancel()
+        mTimer?.purge()
         mActivatedParticles = 0
         mParticlesPerMillisecond = particlesPerSecond / 1000f
         // Add a full size view to the parent view
         val parent = mParentView ?: return
         val drawingView = ParticleField(parent.context)
         mDrawingView = drawingView
+        drawingView.addOnAttachStateChangeListener(mAttachStateListener)
         parent.addView(drawingView)
         mEmittingTime = -1 // Meaning infinite
         drawingView.setParticles(mActiveParticles)
         updateParticlesBeforeStartTime(particlesPerSecond)
         val timer = Timer()
         mTimer = timer
-        timer.schedule(mTimerTask, 0, TIMER_TASK_INTERVAL)
+        timer.schedule(ParticleTimerTask(this), 0, TIMER_TASK_INTERVAL)
     }
 
     fun emit(emitterX: Int, emitterY: Int, particlesPerSecond: Int, emittingTime: Int) {
@@ -557,6 +568,7 @@ class ParticleSystem private constructor(
         val parent = mParentView ?: return
         val drawingView = ParticleField(parent.context)
         mDrawingView = drawingView
+        drawingView.addOnAttachStateChangeListener(mAttachStateListener)
         parent.addView(drawingView)
         drawingView.setParticles(mActiveParticles)
         updateParticlesBeforeStartTime(particlesPerSecond)
@@ -608,6 +620,7 @@ class ParticleSystem private constructor(
         val parent = mParentView ?: return
         val drawingView = ParticleField(parent.context)
         mDrawingView = drawingView
+        drawingView.addOnAttachStateChangeListener(mAttachStateListener)
         parent.addView(drawingView)
         drawingView.setParticles(mActiveParticles)
         // We start a property animator that will call us to do the update
@@ -681,7 +694,10 @@ class ParticleSystem private constructor(
     }
 
     private fun activateParticle(delay: Long) {
-        val p = mParticles.removeAt(0)
+        val p = synchronized(mActiveParticles) {
+            if (mParticles.isEmpty()) return
+            mParticles.removeAt(0)
+        }
         p.init()
         // Initialization goes before configuration, scale is required before can be configured properly
         for (i in mInitializers.indices) {
@@ -691,7 +707,9 @@ class ParticleSystem private constructor(
         val particleY = getFromRange(mEmitterYMin, mEmitterYMax)
         p.configure(mTimeToLive, particleX.toFloat(), particleY.toFloat())
         p.activate(delay, mModifiers)
-        mActiveParticles.add(p)
+        synchronized(mActiveParticles) {
+            mActiveParticles.add(p)
+        }
         mActivatedParticles++
     }
 
@@ -730,10 +748,17 @@ class ParticleSystem private constructor(
     }
 
     private fun cleanupAnimation() {
-        mParentView?.removeView(mDrawingView)
+        val drawingView = mDrawingView
         mDrawingView = null
+        if (drawingView != null) {
+            drawingView.removeOnAttachStateChangeListener(mAttachStateListener)
+            mParentView?.removeView(drawingView)
+        }
         mParentView?.postInvalidate()
-        mParticles.addAll(mActiveParticles)
+        synchronized(mActiveParticles) {
+            mParticles.addAll(mActiveParticles)
+            mActiveParticles.clear()
+        }
     }
 
     /**
@@ -753,11 +778,13 @@ class ParticleSystem private constructor(
         if (mAnimator?.isRunning == true) {
             mAnimator?.cancel()
         }
+        mAnimator = null
         mTimer?.let { timer ->
             timer.cancel()
             timer.purge()
             cleanupAnimation()
         }
+        mTimer = null
     }
 
     private fun updateParticlesBeforeStartTime(particlesPerSecond: Int) {

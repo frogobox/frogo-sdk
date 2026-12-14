@@ -103,16 +103,16 @@ class PreferenceDelegatesImpl(
     }
 
     override fun <T> get(key: String, defaultValue: T): T = with(sharedPreferences) {
-        val result: Any? = when (defaultValue) {
-            is String -> getString(key, defaultValue)
-            is Int -> getInt(key, defaultValue)
-            is Boolean -> getBoolean(key, defaultValue)
-            is Float -> getFloat(key, defaultValue)
-            is Long -> getLong(key, defaultValue)
-            null -> error("defaultValue must not be null for generic get()")
-            else -> error("Unsupported preference type: ${defaultValue::class.java}")
+        val nonNullDefault = defaultValue ?: error("defaultValue must not be null for generic get()")
+        val result: Any? = when (nonNullDefault) {
+            is String -> getString(key, nonNullDefault)
+            is Int -> getInt(key, nonNullDefault)
+            is Boolean -> getBoolean(key, nonNullDefault)
+            is Float -> getFloat(key, nonNullDefault)
+            is Long -> getLong(key, nonNullDefault)
+            else -> error("Unsupported preference type: ${nonNullDefault::class.java}")
         }
-        return result as T
+        return nonNullDefault.javaClass.cast(result) ?: nonNullDefault
     }
 
     // ---------------------------------------------------------

@@ -22,6 +22,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun FrogoAvatar(
@@ -48,8 +49,9 @@ fun FrogoAvatar(
             )
         } else {
             Text(
-                text = initialText.take(1).uppercase(),
+                text = initialText.trim().ifEmpty { "?" }.take(1).uppercase(),
                 color = contentColor,
+                fontSize = (size.value * 0.4f).sp,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -105,8 +107,9 @@ fun FrogoCoilAvatar(
             )
         } else {
             Text(
-                text = initialText.take(1).uppercase(),
+                text = initialText.trim().ifEmpty { "?" }.take(1).uppercase(),
                 color = contentColor,
+                fontSize = (size.value * 0.4f).sp,
                 fontWeight = FontWeight.Bold
             )
         }

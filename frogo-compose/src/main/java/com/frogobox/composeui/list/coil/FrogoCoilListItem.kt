@@ -1,6 +1,5 @@
 package com.frogobox.composeui.list.coil
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ListItem
@@ -25,28 +24,37 @@ fun FrogoCoilListItem(
     onClick: (() -> Unit)? = null,
     colors: ListItemColors = ListItemDefaults.colors()
 ) {
-    val clickableModifier = if (onClick != null) {
-        Modifier.clickable { onClick() }
-    } else {
-        Modifier
+    val leadingImage: @Composable () -> Unit = {
+        FrogoCoilImage(
+            imageUrl = imageUrl,
+            contentDescription = headlineText,
+            modifier = Modifier.size(56.dp),
+            placeholder = placeholder,
+            error = error,
+            shape = RoundedCornerShape(8.dp)
+        )
     }
 
-    ListItem(
-        headlineContent = { Text(text = headlineText) },
-        modifier = modifier.then(clickableModifier),
-        supportingContent = supportingText?.let { { Text(text = it) } },
-        overlineContent = overlineText?.let { { Text(text = it) } },
-        leadingContent = {
-            FrogoCoilImage(
-                imageUrl = imageUrl,
-                contentDescription = headlineText,
-                modifier = Modifier.size(56.dp),
-                placeholder = placeholder,
-                error = error,
-                shape = RoundedCornerShape(8.dp)
-            )
-        },
-        trailingContent = trailingContent,
-        colors = colors
-    )
+    if (onClick != null) {
+        ListItem(
+            onClick = onClick,
+            modifier = modifier,
+            leadingContent = leadingImage,
+            trailingContent = trailingContent,
+            overlineContent = overlineText?.let { { Text(text = it) } },
+            supportingContent = supportingText?.let { { Text(text = it) } },
+            colors = colors,
+            content = { Text(text = headlineText) }
+        )
+    } else {
+        ListItem(
+            modifier = modifier,
+            leadingContent = leadingImage,
+            trailingContent = trailingContent,
+            overlineContent = overlineText?.let { { Text(text = it) } },
+            supportingContent = supportingText?.let { { Text(text = it) } },
+            colors = colors,
+            content = { Text(text = headlineText) }
+        )
+    }
 }

@@ -57,8 +57,12 @@ class SampleFrogoLoadingIndicatorViewActivity :
 
         setupDetailActivity("Frogo Loading Indicator View")
 
+        val displayMetrics = resources.displayMetrics
+        val screenWidthDp = displayMetrics.widthPixels / displayMetrics.density
+        val spanCount = (screenWidthDp / 90f).toInt().coerceAtLeast(2)
+
         binding.recycler.apply {
-            layoutManager = GridLayoutManager(this@SampleFrogoLoadingIndicatorViewActivity, 4)
+            layoutManager = GridLayoutManager(this@SampleFrogoLoadingIndicatorViewActivity, spanCount)
             adapter = object : RecyclerView.Adapter<IndicatorHolder>() {
                 override fun onCreateViewHolder(
                     parent: ViewGroup,

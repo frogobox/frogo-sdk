@@ -3,8 +3,12 @@ package com.frogobox.composeui.fireworks
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -36,14 +40,18 @@ class FrogoFireworksStateCompose {
     private var emitterX = 0f
     private var emitterY = 0f
     private var emitterColors = listOf(Color.Red, Color.Yellow, Color.Green, Color.Blue, Color.Magenta, Color.Cyan)
-    private var isEmitting = false
+    var isEmitting by mutableStateOf(false)
+        private set
     private var emitRateMillis = 50L
     private var lastEmitTime = 0L
+    internal var frameTick by mutableLongStateOf(0L)
+        private set
 
     /**
      * Triggers a single explosion (one-shot) at the given coordinates.
      */
     fun explode(x: Float, y: Float, colors: List<Color> = emitterColors, count: Int = 60) {
+        if (colors.isEmpty() || count <= 0) return
         for (i in 0 until count) {
             val angle = random.nextDouble() * 2 * Math.PI
             val speed = 2f + random.nextFloat() * 10f
@@ -68,6 +76,7 @@ class FrogoFireworksStateCompose {
      * Starts emitting a stream of particles from the specified coordinates.
      */
     fun startEmit(x: Float, y: Float, colors: List<Color> = emitterColors, rateMillis: Long = 40L) {
+        if (colors.isEmpty()) return
         emitterX = x
         emitterY = y
         emitterColors = colors
@@ -86,8 +95,10 @@ class FrogoFireworksStateCompose {
      * Updates the position, velocity, gravity, and lifetimes of active particles.
      */
     fun update(elapsedMillis: Long) {
+        if (elapsedMillis <= 0L) return
+
         // Handle emitter
-        if (isEmitting) {
+        if (isEmitting && emitterColors.isNotEmpty()) {
             val currentTime = System.currentTimeMillis()
             if (currentTime - lastEmitTime >= emitRateMillis) {
                 lastEmitTime = currentTime
@@ -114,6 +125,7 @@ class FrogoFireworksStateCompose {
         }
 
         // Update active particles
+        val dt = elapsedMillis / 16.67f
         val iterator = particles.iterator()
         while (iterator.hasNext()) {
             val particle = iterator.next()
@@ -121,27 +133,30 @@ class FrogoFireworksStateCompose {
             if (particle.age >= particle.lifeTime) {
                 iterator.remove()
             } else {
-                particle.x += particle.vx
-                particle.y += particle.vy
+                particle.x += particle.vx * dt
+                particle.y += particle.vy * dt
                 // Add gravity drag
-                particle.vy += 0.15f
+                particle.vy += 0.15f * dt
                 // Decay alpha over lifetime
-                particle.alpha = 1f - (particle.age.toFloat() / particle.lifeTime)
+                particle.alpha = (1f - (particle.age.toFloat() / particle.lifeTime)).coerceIn(0f, 1f)
             }
         }
+        frameTick++
     }
 }
 
 /**
  * Creates and remembers a [FrogoFireworksStateCompose], setting up a frame ticker
- * loop to drive particle physics simulation automatically.
+ * loop to drive particle physics simulation automatically while active.
  */
 @Composable
 fun rememberFrogoFireworksStateCompose(): FrogoFireworksStateCompose {
     val state = remember { FrogoFireworksStateCompose() }
-    LaunchedEffect(state) {
+    val hasActiveWork = state.isEmitting || state.particles.isNotEmpty()
+    LaunchedEffect(state, hasActiveWork) {
+        if (!hasActiveWork) return@LaunchedEffect
         var lastTime = withFrameMillis { it }
-        while (true) {
+        while (state.isEmitting || state.particles.isNotEmpty()) {
             withFrameMillis { time ->
                 val elapsed = time - lastTime
                 lastTime = time
@@ -164,6 +179,8 @@ fun FrogoFireworksCompose(
     modifier: Modifier = Modifier
 ) {
     Canvas(modifier = modifier) {
+        // Read snapshot tick so Canvas redraws smoothly on every physics frame
+        state.frameTick
         state.particles.forEach { particle ->
             drawCircle(
                 color = particle.color.copy(alpha = particle.alpha),

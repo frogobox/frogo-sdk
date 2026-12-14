@@ -21,9 +21,11 @@ public class BallScaleMultipleIndicator extends Indicator {
     public void draw(Canvas canvas, Paint paint) {
         float circleSpacing = 4;
         for (int i = 0; i < 3; i++) {
+            canvas.save();
             paint.setAlpha(alphaInts[i]);
-            canvas.scale(scaleFloats[i], scaleFloats[i], getWidth() / 2, getHeight() / 2);
-            canvas.drawCircle(getWidth() / 2, getHeight() / 2, getWidth() / 2 - circleSpacing, paint);
+            canvas.scale(scaleFloats[i], scaleFloats[i], getWidth() / 2f, getHeight() / 2f);
+            canvas.drawCircle(getWidth() / 2f, getHeight() / 2f, getWidth() / 2f - circleSpacing, paint);
+            canvas.restore();
         }
     }
 
@@ -51,7 +53,7 @@ public class BallScaleMultipleIndicator extends Indicator {
                 alphaInts[index] = (int) animation.getAnimatedValue();
                 postInvalidate();
             });
-            scaleAnim.setStartDelay(delays[i]);
+            alphaAnim.setStartDelay(delays[i]);
 
             animators.add(scaleAnim);
             animators.add(alphaAnim);

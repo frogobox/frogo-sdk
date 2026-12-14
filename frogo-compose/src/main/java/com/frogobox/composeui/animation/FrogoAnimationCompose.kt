@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 
 enum class FrogoAnimationComposeType {
     Bounce, Flash, Pulse, Rubberband, Shake, Standup, Swing, Tada, Wave, Wobble,
@@ -33,8 +34,10 @@ fun Modifier.frogoAnimationCompose(
     repeat: Boolean = false
 ): Modifier = composed {
     val animProgress = remember { Animatable(0f) }
+    val density = LocalDensity.current.density
 
-    LaunchedEffect(trigger, repeat) {
+    LaunchedEffect(type, trigger, durationMillis, repeat) {
+        animProgress.snapTo(0f)
         if (repeat) {
             animProgress.animateTo(
                 targetValue = 1f,
@@ -44,7 +47,6 @@ fun Modifier.frogoAnimationCompose(
                 )
             )
         } else {
-            animProgress.snapTo(0f)
             animProgress.animateTo(
                 targetValue = 1f,
                 animationSpec = tween(durationMillis, easing = LinearOutSlowInEasing)
@@ -65,7 +67,7 @@ fun Modifier.frogoAnimationCompose(
                         progress < 0.8f -> -15f * (1f - (progress - 0.6f) / 0.2f)
                         else -> 0f
                     }
-                    translationY = bounceVal
+                    translationY = bounceVal * density
                 }
                 FrogoAnimationComposeType.Flash -> {
                     // Simulates Flash: alpha changes between 1f and 0f
@@ -118,7 +120,7 @@ fun Modifier.frogoAnimationCompose(
                         progress < 0.9f -> 5f - 5f * ((progress - 0.75f) / 0.15f)
                         else -> 0f
                     }
-                    translationX = dx
+                    translationX = dx * density
                 }
                 FrogoAnimationComposeType.Standup -> {
                     transformOrigin = TransformOrigin(0.5f, 1f)
@@ -188,7 +190,7 @@ fun Modifier.frogoAnimationCompose(
                         progress < 0.9f -> -1f + 1f * ((progress - 0.75f) / 0.15f)
                         else -> 0f
                     }
-                    translationX = dx
+                    translationX = dx * density
                     rotationZ = rot
                 }
                 FrogoAnimationComposeType.FadeIn -> {

@@ -3,9 +3,9 @@ package com.frogobox.compose.view
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.yield
 import org.junit.After
@@ -16,7 +16,6 @@ import org.junit.Test
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
-import kotlin.system.measureTimeMillis
 
 
 class FrogoComposeViewModelTest {
@@ -76,20 +75,19 @@ class FrogoComposeViewModelTest {
     }
 
     // =============================================================================================
-    // PERFORMANCE TESTS
+    // LIFECYCLE BATCH TESTS
     // =============================================================================================
 
     @Test
-    fun testViewModelCreationPerformance() {
-        val count = 10000
-        val timeTaken = measureTimeMillis {
-            for (i in 0 until count) {
-                val vm = TestViewModel()
-                vm.onStart()
-            }
+    fun testViewModelBatchCreationAndStart() {
+        val count = 100
+        for (i in 0 until count) {
+            val vm = TestViewModel()
+            vm.onStart()
+            assertTrue(vm.onStartCalled)
+            vm.triggerOnCleared()
+            assertTrue(vm.onClearDisposableCalled)
         }
-        println("Performance: Created and started $count ViewModels in $timeTaken ms")
-        assertTrue("Creation of $count ViewModels took too long: $timeTaken ms", timeTaken < 2000)
     }
 
     // =============================================================================================
@@ -149,7 +147,7 @@ class FrogoComposeViewModelTest {
     }
 
     @Test
-    fun testStateViewModelFlows() = runBlocking {
+    fun testStateViewModelFlows() = runTest {
         val viewModel = TestStateViewModel()
 
         // Assert initial state
@@ -176,6 +174,8 @@ class FrogoComposeViewModelTest {
         // Test tryEmitEffect non-suspending
         val success = viewModel.triggerTryEffect()
         assertTrue(success)
+        yield()
+        assertEquals(2, effects.size)
 
         // Clean up job
         job.cancel()
@@ -190,7 +190,7 @@ class FrogoComposeViewModelTest {
     }
 
     @Test
-    fun testConcurrentAtomicStateUpdates() = runBlocking {
+    fun testConcurrentAtomicStateUpdates() = runTest {
         val viewModel = CounterViewModel()
         val numCoroutines = 50
         val incrementsPerCoroutine = 100

@@ -9,7 +9,7 @@
         android:id="@+id/btn_menu_handling_view"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Button Handling View Gone and Visible" />
+        android:text="@string/btn_handling_view_visibility" />
 
     <TextView
         android:id="@+id/tv_text_test"
@@ -17,7 +17,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:layout_marginTop="48dp"
-        android:text="You Watch Me"
+        android:text="@string/text_you_watch_me"
         android:textColor="@color/black"
         android:textSize="20sp" />
 

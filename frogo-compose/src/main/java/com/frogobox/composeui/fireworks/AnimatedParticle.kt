@@ -10,17 +10,21 @@ class AnimatedParticle(
     private var mTotalTime: Int
 
     init {
-        mImage = (mAnimationDrawable.getFrame(0) as BitmapDrawable).bitmap
+        val frameCount = mAnimationDrawable.numberOfFrames
+        if (frameCount > 0) {
+            mImage = (mAnimationDrawable.getFrame(0) as? BitmapDrawable)?.bitmap
+        }
         // If it is a repeating animation, calculate the time
         mTotalTime = 0
-        for (i in 0 until mAnimationDrawable.numberOfFrames) {
+        for (i in 0 until frameCount) {
             mTotalTime += mAnimationDrawable.getDuration(i)
         }
     }
 
     override fun update(miliseconds: Long): Boolean {
         val active = super.update(miliseconds)
-        if (active) {
+        val frameCount = mAnimationDrawable.numberOfFrames
+        if (active && mTotalTime > 0 && frameCount > 0) {
             var animationElapsedTime: Long = 0
             var realMiliseconds = miliseconds - mStartingMilisecond
             if (realMiliseconds > mTotalTime) {
@@ -30,10 +34,12 @@ class AnimatedParticle(
                     realMiliseconds % mTotalTime
                 }
             }
-            for (i in 0 until mAnimationDrawable.numberOfFrames) {
+            for (i in 0 until frameCount) {
                 animationElapsedTime += mAnimationDrawable.getDuration(i).toLong()
                 if (animationElapsedTime > realMiliseconds) {
-                    mImage = (mAnimationDrawable.getFrame(i) as BitmapDrawable).bitmap
+                    (mAnimationDrawable.getFrame(i) as? BitmapDrawable)?.bitmap?.let {
+                        mImage = it
+                    }
                     break
                 }
             }

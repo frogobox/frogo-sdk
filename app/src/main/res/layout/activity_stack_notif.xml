@@ -12,8 +12,11 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="16dp"
+        android:autofillHints="name"
         android:ems="20"
         android:hint="@string/hint_sender"
+        android:inputType="textPersonName"
+        android:minHeight="48dp"
         android:textAlignment="center" />
 
     <EditText
@@ -23,6 +26,9 @@
         android:layout_margin="16dp"
         android:ems="20"
         android:hint="@string/hint_message"
+        android:importantForAutofill="no"
+        android:inputType="textMultiLine"
+        android:minHeight="48dp"
         android:textAlignment="center" />
 
     <Button

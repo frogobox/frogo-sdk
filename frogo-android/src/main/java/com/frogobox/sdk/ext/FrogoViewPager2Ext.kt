@@ -23,7 +23,7 @@ fun ViewPager2.getTitles(): List<String> {
 
 fun TabLayout.setupWithViewPager2(viewPager2: ViewPager2) {
     TabLayoutMediator(this, viewPager2) { tab, position ->
-        tab.text = viewPager2.getTitles()[position]
+        tab.text = viewPager2.getTitles().getOrNull(position).orEmpty()
     }.attach()
 }
 

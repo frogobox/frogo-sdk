@@ -1,16 +1,16 @@
 package com.frogobox.appsdk.notification.simple
 
-import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
+import android.Manifest
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.widget.RemoteViews
-import androidx.core.app.NotificationCompat
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.frogobox.BaseActivity
 import com.frogobox.R
@@ -29,6 +29,22 @@ class MainNotifActivity : BaseActivity<ActivityMainNotifBinding>() {
         private const val CHANNEL_NAME = "CHANNEL_NAME_$CHANNEL_ID"
     }
 
+    private var pendingNotificationAction: (() -> Unit)? = null
+
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (isGranted) {
+                pendingNotificationAction?.invoke()
+            } else {
+                Toast.makeText(
+                    this,
+                    R.string.notification_permission_denied,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            pendingNotificationAction = null
+        }
+
     override fun setupViewBinding(): ActivityMainNotifBinding {
         return ActivityMainNotifBinding.inflate(layoutInflater)
     }
@@ -41,7 +57,9 @@ class MainNotifActivity : BaseActivity<ActivityMainNotifBinding>() {
         binding.apply {
 
             btnSendNotif.setOnClickListener {
-                sendNotification()
+                runWithNotificationPermission {
+                    sendNotification()
+                }
             }
 
             btnCustomNotif.setOnClickListener {
@@ -53,9 +71,25 @@ class MainNotifActivity : BaseActivity<ActivityMainNotifBinding>() {
             }
 
             btnShowExpanded.setOnClickListener {
-                sendNotificationCustom()
+                runWithNotificationPermission {
+                    sendNotificationCustom()
+                }
             }
 
+        }
+    }
+
+    private fun runWithNotificationPermission(action: () -> Unit) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            action()
+        } else {
+            pendingNotificationAction = action
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 
@@ -128,38 +162,6 @@ class MainNotifActivity : BaseActivity<ActivityMainNotifBinding>() {
 
     private fun intentToStack() {
         startActivity(Intent(this, StackNotifActivity::class.java))
-    }
-
-    private fun showNotification() {
-
-    }
-
-    private fun createNotificationChannel(channelId: String, channelName: String): String {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val chan =
-                NotificationChannel(channelId, channelName, NotificationManager.IMPORTANCE_HIGH)
-            chan.lightColor = Color.BLUE
-            chan.lockscreenVisibility = Notification.VISIBILITY_PRIVATE
-            val service = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-            service.createNotificationChannel(chan)
-        }
-        return channelId
-    }
-
-    private fun createNotificationCall() {
-        // Create a notification channel for Android O and above
-        val channelId = createNotificationChannel("my_service", "My Background Service")
-
-        // Build the notification for foreground service
-        val notificationBuilder = NotificationCompat.Builder(this, channelId)
-        val notification = notificationBuilder.setOngoing(true)
-            .setSmallIcon(R.drawable.ic_android)
-            .setContentTitle("Incoming Call")
-            .setContentText("Tap to answer")
-            // Priority settings for heads-up notification
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setCategory(NotificationCompat.CATEGORY_CALL)
-            .build()
     }
 
 }

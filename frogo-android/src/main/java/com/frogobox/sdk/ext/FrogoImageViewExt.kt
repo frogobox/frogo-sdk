@@ -1,11 +1,12 @@
 package com.frogobox.sdk.ext
 
 import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.widget.ImageView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.request.RequestOptions
-import com.bumptech.glide.request.target.Target
 
 
 /**
@@ -23,8 +24,14 @@ import com.bumptech.glide.request.target.Target
 
 // -------------------------------------------------------------------------------------------------
 
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext?.findActivity()
+    else -> null
+}
+
 fun ImageView.setImageExt(uri: Any?, placeHolder: Int? = null) {
-    val act = context as? Activity
+    val act = context.findActivity()
     if (act != null && (act.isDestroyed || act.isFinishing)) {
         return
     }
@@ -51,17 +58,16 @@ fun ImageView.setImageCompressExt(
     placeHolder: Int? = null,
     diskCacheStrategy: DiskCacheStrategy = DiskCacheStrategy.AUTOMATIC
 ) {
-    val act = context as? Activity
+    val act = context.findActivity()
     if (act != null && (act.isDestroyed || act.isFinishing)) {
         return
     }
     val isValidString = (uri as? String)?.isNotBlank() ?: true
     if (uri != null && isValidString) {
-        val w = if (this.width > 0) this.width else Target.SIZE_ORIGINAL
-        val h = if (this.height > 0) this.height else Target.SIZE_ORIGINAL
-        val option = RequestOptions()
-            .override(w, h)
-            .diskCacheStrategy(diskCacheStrategy)
+        var option = RequestOptions().diskCacheStrategy(diskCacheStrategy)
+        if (width > 0 && height > 0) {
+            option = option.override(width, height)
+        }
 
         var request = Glide.with(context)
             .asBitmap()

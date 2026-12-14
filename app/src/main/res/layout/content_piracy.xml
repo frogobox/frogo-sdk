@@ -47,7 +47,6 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
-                android:layout_marginRight="16dp"
                 android:checked="true"
                 android:text="@string/radio_dialog" />
 
@@ -62,7 +61,7 @@
 
         <androidx.cardview.widget.CardView
             android:id="@+id/cv_verify_signature"
-            android:layout_width="fill_parent"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="5dp"
             android:foreground="?android:attr/selectableItemBackground">
@@ -85,7 +84,7 @@
 
         <androidx.cardview.widget.CardView
             android:id="@+id/cv_verify_installer_id"
-            android:layout_width="fill_parent"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="5dp"
             android:foreground="?android:attr/selectableItemBackground">
@@ -108,7 +107,7 @@
 
         <androidx.cardview.widget.CardView
             android:id="@+id/cv_verify_unauthorized_apps"
-            android:layout_width="fill_parent"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="5dp"
             android:foreground="?android:attr/selectableItemBackground">
@@ -131,7 +130,7 @@
 
         <androidx.cardview.widget.CardView
             android:id="@+id/cv_verify_stores"
-            android:layout_width="fill_parent"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="5dp"
             android:foreground="?android:attr/selectableItemBackground">
@@ -154,7 +153,7 @@
 
         <androidx.cardview.widget.CardView
             android:id="@+id/cv_verify_debug"
-            android:layout_width="fill_parent"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="5dp"
             android:foreground="?android:attr/selectableItemBackground">
@@ -177,7 +176,7 @@
 
         <androidx.cardview.widget.CardView
             android:id="@+id/cv_verify_emulator"
-            android:layout_width="fill_parent"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="5dp"
             android:foreground="?android:attr/selectableItemBackground">
@@ -208,7 +207,7 @@
 
         <androidx.cardview.widget.CardView
             android:id="@+id/cv_read_signature"
-            android:layout_width="fill_parent"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="5dp"
             android:foreground="?android:attr/selectableItemBackground">

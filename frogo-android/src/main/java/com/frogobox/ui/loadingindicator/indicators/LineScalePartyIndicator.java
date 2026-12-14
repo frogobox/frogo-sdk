@@ -19,8 +19,7 @@ public class LineScalePartyIndicator extends Indicator {
     float[] scaleFloats = new float[]{SCALE,
             SCALE,
             SCALE,
-            SCALE,
-            SCALE,};
+            SCALE};
 
     @Override
     public void draw(Canvas canvas, Paint paint) {

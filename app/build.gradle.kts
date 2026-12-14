@@ -5,13 +5,17 @@ plugins {
     alias(libs.plugins.kotlin.parcelize)
 }
 
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
-}
-
 base {
     archivesName = "${ProjectSetting.NAME_APK}-[${ProjectSetting.PROJECT_VERSION_NAME}]"
 }
+
+val releaseStoreFile = ProjectSetting.PLAYSTORE_STORE_FILE
+    ?.takeIf { it.isNotBlank() }
+    ?.let(::file)
+    ?.takeIf { it.exists() }
+val releaseStorePassword = ProjectSetting.PLAYSTORE_STORE_PASSWORD?.takeIf { it.isNotBlank() }
+val releaseKeyAlias = ProjectSetting.PLAYSTORE_KEY_ALIAS?.takeIf { it.isNotBlank() }
+val releaseKeyPassword = ProjectSetting.PLAYSTORE_KEY_PASSWORD?.takeIf { it.isNotBlank() }
 
 android {
     namespace = ProjectSetting.PROJECT_NAME_SPACE
@@ -20,8 +24,6 @@ android {
         applicationId = ProjectSetting.PROJECT_APP_ID
         versionCode = ProjectSetting.PROJECT_VERSION_CODE
         versionName = ProjectSetting.PROJECT_VERSION_NAME
-
-        buildConfigField("String", "DATABASE_NAME", ProjectSetting.DB)
 
         val debugAttribute = "Development"
         val nameAppDebug = "${ProjectSetting.NAME_APP} $debugAttribute"
@@ -32,11 +34,17 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            storeFile = file(ProjectSetting.PLAYSTORE_STORE_FILE)
-            storePassword = ProjectSetting.PLAYSTORE_STORE_PASSWORD
-            keyAlias = ProjectSetting.PLAYSTORE_KEY_ALIAS
-            keyPassword = ProjectSetting.PLAYSTORE_KEY_PASSWORD
+        if (releaseStoreFile != null &&
+            releaseStorePassword != null &&
+            releaseKeyAlias != null &&
+            releaseKeyPassword != null
+        ) {
+            create("release") {
+                storeFile = releaseStoreFile
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
         }
     }
 
@@ -53,7 +61,9 @@ android {
                 "proguard-rules.pro"
             )
 
-            signingConfig = signingConfigs.getByName("release")
+            signingConfigs.findByName("release")?.let {
+                signingConfig = it
+            }
 
             resValue("string", "app_name", ProjectSetting.NAME_APP)
         }
@@ -65,13 +75,10 @@ dependencies {
     implementation(project(DependencyGradle.FROGO_PATH_SDK))
     implementation(project(DependencyGradle.FROGO_PATH_COMPOSE))
 
-    implementation(libs.androidx.work.ktx)
     implementation(libs.material)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-
-    ksp(libs.androidx.room.compiler)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

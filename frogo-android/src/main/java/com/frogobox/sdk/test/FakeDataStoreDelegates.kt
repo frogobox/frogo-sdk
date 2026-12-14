@@ -11,6 +11,7 @@ import com.frogobox.sdk.delegate.datastore.DataStoreDelegates
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 
 /**
  * Fast in-memory implementation of [DataStoreDelegates] for unit tests.
@@ -35,23 +36,27 @@ class FakeDataStoreDelegates : DataStoreDelegates {
     }
 
     override suspend fun <T> savePreference(key: Preferences.Key<T>, value: T) {
-        val updated = inMemoryStorage.value.toMutablePreferences()
-        if (value != null) {
-            updated[key] = value
-        } else {
-            updated.remove(key)
+        inMemoryStorage.update { current ->
+            val updated = current.toMutablePreferences()
+            if (value != null) {
+                updated[key] = value
+            } else {
+                updated.remove(key)
+            }
+            updated.toPreferences()
         }
-        inMemoryStorage.value = updated.toPreferences()
     }
 
     override suspend fun <T> removePreference(key: Preferences.Key<T>) {
-        val updated = inMemoryStorage.value.toMutablePreferences()
-        updated.remove(key)
-        inMemoryStorage.value = updated.toPreferences()
+        inMemoryStorage.update { current ->
+            val updated = current.toMutablePreferences()
+            updated.remove(key)
+            updated.toPreferences()
+        }
     }
 
     override suspend fun clearAllPreferences() {
-        inMemoryStorage.value = emptyPreferences()
+        inMemoryStorage.update { emptyPreferences() }
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -104,11 +109,13 @@ class FakeDataStoreDelegates : DataStoreDelegates {
         savePreference(longPreferencesKey(key), value)
 
     override suspend fun remove(key: String) {
-        val updated = inMemoryStorage.value.toMutablePreferences()
-        val matchingKey = updated.asMap().keys.find { it.name == key }
-        if (matchingKey != null) {
-            updated.remove(matchingKey)
+        inMemoryStorage.update { current ->
+            val updated = current.toMutablePreferences()
+            val matchingKey = updated.asMap().keys.find { it.name == key }
+            if (matchingKey != null) {
+                updated.remove(matchingKey)
+            }
+            updated.toPreferences()
         }
-        inMemoryStorage.value = updated.toPreferences()
     }
 }

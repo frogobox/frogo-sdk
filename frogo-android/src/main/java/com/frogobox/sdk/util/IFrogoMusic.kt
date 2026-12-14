@@ -26,4 +26,6 @@ interface IFrogoMusic {
 
     fun pauseMusic()
 
+    fun release() {}
+
 }

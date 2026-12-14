@@ -15,7 +15,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="48dp"
-            android:text="Frogo SDK" />
+            android:text="@string/btn_frogo_sdk" />
 
         <Button
             android:id="@+id/btn_ui"
@@ -23,7 +23,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:minHeight="48dp"
-            android:text="Frogo UI" />
+            android:text="@string/btn_frogo_ui" />
 
         <Button
             android:id="@+id/btn_compose"
@@ -31,7 +31,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:minHeight="48dp"
-            android:text="Frogo Compose" />
+            android:text="@string/btn_frogo_compose" />
 
         <Button
             android:id="@+id/btn_compose_ui"
@@ -39,7 +39,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:minHeight="48dp"
-            android:text="Frogo Compose UI" />
+            android:text="@string/btn_frogo_compose_ui" />
 
     </LinearLayout>
 

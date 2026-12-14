@@ -71,13 +71,36 @@ public class ServerManagedPolicy implements Policy {
         // Import old values
         SharedPreferences sp = context.getSharedPreferences(PREFS_FILE, Context.MODE_PRIVATE);
         mPreferences = new PreferenceObfuscator(sp, obfuscator);
-        mLastResponse = Integer.parseInt(
-                mPreferences.getString(PREF_LAST_RESPONSE, Integer.toString(RETRY)));
-        mValidityTimestamp = Long.parseLong(mPreferences.getString(PREF_VALIDITY_TIMESTAMP,
-                                                                   DEFAULT_VALIDITY_TIMESTAMP));
-        mRetryUntil = Long.parseLong(mPreferences.getString(PREF_RETRY_UNTIL, DEFAULT_RETRY_UNTIL));
-        mMaxRetries = Long.parseLong(mPreferences.getString(PREF_MAX_RETRIES, DEFAULT_MAX_RETRIES));
-        mRetryCount = Long.parseLong(mPreferences.getString(PREF_RETRY_COUNT, DEFAULT_RETRY_COUNT));
+        mLastResponse = parseIntSafe(
+                mPreferences.getString(PREF_LAST_RESPONSE, Integer.toString(RETRY)), RETRY);
+        mValidityTimestamp = parseLongSafe(
+                mPreferences.getString(PREF_VALIDITY_TIMESTAMP, DEFAULT_VALIDITY_TIMESTAMP), 0L);
+        mRetryUntil = parseLongSafe(
+                mPreferences.getString(PREF_RETRY_UNTIL, DEFAULT_RETRY_UNTIL), 0L);
+        mMaxRetries = parseLongSafe(
+                mPreferences.getString(PREF_MAX_RETRIES, DEFAULT_MAX_RETRIES), 0L);
+        mRetryCount = parseLongSafe(
+                mPreferences.getString(PREF_RETRY_COUNT, DEFAULT_RETRY_COUNT), 0L);
+    }
+
+    private static int parseIntSafe(String value, int fallback) {
+        if (value == null) return fallback;
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            Log.w(TAG, "Invalid integer preference value: " + value);
+            return fallback;
+        }
+    }
+
+    private static long parseLongSafe(String value, long fallback) {
+        if (value == null) return fallback;
+        try {
+            return Long.parseLong(value);
+        } catch (NumberFormatException e) {
+            Log.w(TAG, "Invalid long preference value: " + value);
+            return fallback;
+        }
     }
 
     /**
@@ -103,7 +126,7 @@ public class ServerManagedPolicy implements Policy {
 
         if (response == LICENSED) {
             // Update server policy data
-            Map<String, String> extras = decodeExtras(rawData.extra);
+            Map<String, String> extras = decodeExtras(rawData != null ? rawData.extra : null);
             mLastResponse = response;
             setValidityTimestamp(extras.get("VT"));
             setRetryUntil(extras.get("GT"));

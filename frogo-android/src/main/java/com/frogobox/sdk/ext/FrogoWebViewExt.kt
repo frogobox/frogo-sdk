@@ -31,6 +31,7 @@ fun WebView.loadUrlFrogoExt(
     url: String,
     auth: Map<String, String>? = null,
     callback: WebViewCallback? = null,
+    allowCleartext: Boolean = false
 ) {
     callback?.onShowProgress()
 
@@ -40,7 +41,7 @@ fun WebView.loadUrlFrogoExt(
     } else {
 
         CookieManager.getInstance().setAcceptCookie(true)
-        CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+        CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
 
         apply {
 
@@ -54,7 +55,7 @@ fun WebView.loadUrlFrogoExt(
             settings.allowContentAccess = false
 
             settings.domStorageEnabled = true
-            settings.javaScriptCanOpenWindowsAutomatically = true
+            settings.javaScriptCanOpenWindowsAutomatically = false
             settings.javaScriptEnabled = true
 
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
@@ -89,19 +90,16 @@ fun WebView.loadUrlFrogoExt(
 
         }
 
-        if (url.contains("</html>")) {
-            loadDataWithBaseURL(null, url, "text/html", "utf-8", null)
+        val isValidUrl = url.startsWith("https://") ||
+            (allowCleartext && url.startsWith("http://"))
+        if (!isValidUrl) {
+            callback?.onHideProgress()
+            callback?.onFailed()
         } else {
-            val isValidUrl = url.startsWith("http://") || url.startsWith("https://")
-            if (!isValidUrl) {
-                callback?.onHideProgress()
-                callback?.onFailed()
-            } else {
-                auth?.let {
-                    loadUrl(url, it)
-                } ?: run {
-                    loadUrl(url)
-                }
+            auth?.let {
+                loadUrl(url, it)
+            } ?: run {
+                loadUrl(url)
             }
         }
 
@@ -119,7 +117,7 @@ fun prewarmWebView(context: Context) {
     val runnable = Runnable {
         Looper.myQueue().addIdleHandler {
             try {
-                WebView(appContext)
+                WebView(appContext).destroy()
             } catch (_: Throwable) {
                 // Silently ignore on devices without WebView or with disabled webview package
             }

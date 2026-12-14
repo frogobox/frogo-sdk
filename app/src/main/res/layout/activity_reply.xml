@@ -3,7 +3,6 @@
     android:id="@+id/activity_reply"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/design_default_color_primary"
     android:gravity="center"
     android:paddingLeft="16dp"
     android:paddingTop="45dp"
@@ -16,7 +15,10 @@
         android:layout_height="wrap_content"
         android:layout_centerVertical="true"
         android:layout_toStartOf="@+id/button_send"
-        android:hint="@string/hint_reply" />
+        android:hint="@string/hint_reply"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:minHeight="48dp" />
 
     <ImageButton
         android:id="@+id/button_send"
@@ -26,7 +28,10 @@
         android:layout_centerVertical="true"
         android:background="@null"
         android:clickable="true"
+        android:contentDescription="@string/cd_send_reply"
         android:focusable="true"
+        android:minWidth="48dp"
+        android:minHeight="48dp"
         android:padding="8dp"
         android:src="@drawable/ic_frogo_send" />
 </RelativeLayout>

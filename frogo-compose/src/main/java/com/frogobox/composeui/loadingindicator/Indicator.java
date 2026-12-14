@@ -56,7 +56,7 @@ public abstract class Indicator extends Drawable implements Animatable {
 
     @Override
     public int getOpacity() {
-        return PixelFormat.OPAQUE;
+        return PixelFormat.TRANSLUCENT;
     }
 
     @Override
@@ -92,6 +92,9 @@ public abstract class Indicator extends Drawable implements Animatable {
     private void startAnimators() {
         for (int i = 0; i < mAnimators.size(); i++) {
             ValueAnimator animator = mAnimators.get(i);
+            if (animator == null) {
+                continue;
+            }
 
             //when the animator restart , add the updateListener again because they
             // was removed by animator stop .
@@ -107,9 +110,9 @@ public abstract class Indicator extends Drawable implements Animatable {
     private void stopAnimators() {
         if (mAnimators != null) {
             for (ValueAnimator animator : mAnimators) {
-                if (animator != null && animator.isStarted()) {
+                if (animator != null && (animator.isStarted() || animator.isRunning())) {
                     animator.removeAllUpdateListeners();
-                    animator.end();
+                    animator.cancel();
                 }
             }
         }
@@ -128,16 +131,26 @@ public abstract class Indicator extends Drawable implements Animatable {
     }
 
     private boolean isStarted() {
+        if (mAnimators == null) {
+            return false;
+        }
         for (ValueAnimator animator : mAnimators) {
-            return animator.isStarted();
+            if (animator != null && animator.isStarted()) {
+                return true;
+            }
         }
         return false;
     }
 
     @Override
     public boolean isRunning() {
+        if (mAnimators == null) {
+            return false;
+        }
         for (ValueAnimator animator : mAnimators) {
-            return animator.isRunning();
+            if (animator != null && (animator.isRunning() || animator.isStarted())) {
+                return true;
+            }
         }
         return false;
     }

@@ -57,10 +57,10 @@ open class FrogoShimmerFrameLayout : FrameLayout {
             return
         }
 
-        val a = context.obtainStyledAttributes(attrs, R.styleable.FrogoShimmerFrameLayout, 0, 0)
+        val a = context.obtainStyledAttributes(attrs, R.styleable.ShimmerFrameLayout, 0, 0)
         try {
-            val isColored = a.hasValue(R.styleable.FrogoShimmerFrameLayout_shimmer_colored) &&
-                a.getBoolean(R.styleable.FrogoShimmerFrameLayout_shimmer_colored, false)
+            val isColored = a.hasValue(R.styleable.ShimmerFrameLayout_shimmer_colored) &&
+                a.getBoolean(R.styleable.ShimmerFrameLayout_shimmer_colored, false)
             val shimmerObj = if (isColored) {
                 FrogoShimmer.ColorHighlightBuilder().consumeAttributes(a).build()
             } else {

@@ -3,7 +3,6 @@ import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.Rect;
 import android.graphics.drawable.Animatable;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
@@ -135,7 +134,9 @@ public class FrogoLoadingIndicatorView extends View {
      */
     public void setIndicatorColor(int color) {
         this.mIndicatorColor = color;
-        mIndicator.setColor(color);
+        if (mIndicator != null) {
+            mIndicator.setColor(color);
+        }
     }
 
 
@@ -262,12 +263,7 @@ public class FrogoLoadingIndicatorView extends View {
     @Override
     public void invalidateDrawable(Drawable dr) {
         if (verifyDrawable(dr)) {
-            final Rect dirty = dr.getBounds();
-            final int scrollX = getScrollX() + getPaddingLeft();
-            final int scrollY = getScrollY() + getPaddingTop();
-
-            invalidate(dirty.left + scrollX, dirty.top + scrollY,
-                    dirty.right + scrollX, dirty.bottom + scrollY);
+            invalidate();
         } else {
             super.invalidateDrawable(dr);
         }
@@ -289,24 +285,26 @@ public class FrogoLoadingIndicatorView extends View {
         int top = 0;
         int left = 0;
 
-        if (mIndicator != null) {
+        if (mIndicator != null && w > 0 && h > 0) {
             // Maintain aspect ratio. Certain kinds of animated drawables
             // get very confused otherwise.
             final int intrinsicWidth = mIndicator.getIntrinsicWidth();
             final int intrinsicHeight = mIndicator.getIntrinsicHeight();
-            final float intrinsicAspect = (float) intrinsicWidth / intrinsicHeight;
-            final float boundAspect = (float) w / h;
-            if (intrinsicAspect != boundAspect) {
-                if (boundAspect > intrinsicAspect) {
-                    // New width is larger. Make it smaller to match height.
-                    final int width = (int) (h * intrinsicAspect);
-                    left = (w - width) / 2;
-                    right = left + width;
-                } else {
-                    // New height is larger. Make it smaller to match width.
-                    final int height = (int) (w * (1 / intrinsicAspect));
-                    top = (h - height) / 2;
-                    bottom = top + height;
+            if (intrinsicWidth > 0 && intrinsicHeight > 0) {
+                final float intrinsicAspect = (float) intrinsicWidth / intrinsicHeight;
+                final float boundAspect = (float) w / h;
+                if (intrinsicAspect != boundAspect) {
+                    if (boundAspect > intrinsicAspect) {
+                        // New width is larger. Make it smaller to match height.
+                        final int width = (int) (h * intrinsicAspect);
+                        left = (w - width) / 2;
+                        right = left + width;
+                    } else {
+                        // New height is larger. Make it smaller to match width.
+                        final int height = (int) (w * (1 / intrinsicAspect));
+                        top = (h - height) / 2;
+                        bottom = top + height;
+                    }
                 }
             }
             mIndicator.setBounds(left, top, right, bottom);
@@ -385,7 +383,6 @@ public class FrogoLoadingIndicatorView extends View {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         startAnimation();
-        removeCallbacks();
     }
 
     @Override
@@ -400,6 +397,8 @@ public class FrogoLoadingIndicatorView extends View {
     private void removeCallbacks() {
         removeCallbacks(mDelayedHide);
         removeCallbacks(mDelayedShow);
+        mPostedHide = false;
+        mPostedShow = false;
     }
 
 }

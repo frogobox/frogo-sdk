@@ -24,7 +24,7 @@
         android:layout_height="wrap_content"
         android:background="@android:color/holo_red_light"
         android:padding="8dp"
-        android:text="This is a custom notification"
+        android:text="@string/notif_expanded_title"
         android:textAlignment="center"
         android:textColor="#FFF" />
 
@@ -32,6 +32,7 @@
         android:id="@+id/image_view_expanded"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:contentDescription="@string/cd_expanded_notification_image"
         android:scaleType="centerCrop"
         android:src="@drawable/ic_launcher_foreground" />
 

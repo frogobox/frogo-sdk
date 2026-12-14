@@ -196,10 +196,12 @@ class FrogoShimmerDrawable : Drawable() {
 
         val shader: Shader = when (shimmer.shape) {
             FrogoShimmer.Shape.RADIAL -> {
+                val radius = (maxOf(width, height) / sqrt(2.0)).toFloat()
+                if (radius <= 0f) return
                 RadialGradient(
                     width / 2f,
                     height / 2f,
-                    (maxOf(width, height) / sqrt(2.0)).toFloat(),
+                    radius,
                     shimmer.colors,
                     shimmer.positions,
                     Shader.TileMode.CLAMP

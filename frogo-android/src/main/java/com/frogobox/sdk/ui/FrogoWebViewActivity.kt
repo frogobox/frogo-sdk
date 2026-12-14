@@ -3,6 +3,7 @@ package com.frogobox.sdk.ui
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.ViewGroup
 import com.frogobox.sdk.databinding.ActivityFrogoWebViewBinding
 import com.frogobox.sdk.ext.gone
 import com.frogobox.sdk.ext.loadUrlFrogoExt
@@ -58,6 +59,17 @@ open class FrogoWebViewActivity : FrogoBindActivity<ActivityFrogoWebViewBinding>
 
             })
         }
+    }
+
+    override fun onDestroy() {
+        binding.webView.apply {
+            stopLoading()
+            loadUrl("about:blank")
+            (parent as? ViewGroup)?.removeView(this)
+            removeAllViews()
+            destroy()
+        }
+        super.onDestroy()
     }
 
 }

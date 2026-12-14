@@ -37,9 +37,15 @@ public class URIQueryDecoder {
      *         map to a null string
      */
     static public void DecodeQuery(URI encodedURI, Map<String, String> results) {
-        Scanner scanner = new Scanner(encodedURI.getRawQuery());
-        scanner.useDelimiter("&");
-        try {
+        if (encodedURI == null || results == null) {
+            return;
+        }
+        String rawQuery = encodedURI.getRawQuery();
+        if (rawQuery == null || rawQuery.isEmpty()) {
+            return;
+        }
+        try (Scanner scanner = new Scanner(rawQuery)) {
+            scanner.useDelimiter("&");
             while (scanner.hasNext()) {
                 String param = scanner.next();
                 String[] valuePair = param.split("=");

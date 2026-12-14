@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,13 +21,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,8 +34,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.frogobox.composeui.animation.FrogoAnimationComposeType
@@ -65,7 +65,6 @@ import com.frogobox.composeui.widget.FrogoSpacerSmallHeight
 import com.frogobox.composeui.widget.FrogoSwitch
 import com.frogobox.composeui.widget.FrogoTextField
 
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun WidgetScreen() {
     val scrollState = rememberScrollState()
@@ -77,12 +76,13 @@ fun WidgetScreen() {
 
     // State for interactive animation playground
     var animType by remember { mutableStateOf(FrogoAnimationComposeType.Rubberband) }
-    var animTrigger by remember { mutableStateOf(0) }
+    var animTrigger by remember { mutableIntStateOf(0) }
     var isInfiniteAnim by remember { mutableStateOf(false) }
 
     // State for Fireworks Canvas
     val fireworksState = rememberFrogoFireworksStateCompose()
     var isEmitting by remember { mutableStateOf(false) }
+    var fireworksBoxSize by remember { mutableStateOf(IntSize.Zero) }
 
     Column(
         modifier = Modifier
@@ -120,8 +120,16 @@ fun WidgetScreen() {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            FrogoIconButton(icon = Icons.Default.Add, onClick = { /* Action */ })
-            FrogoFloatingActionButton(icon = Icons.Default.Add, onClick = { /* Action */ })
+            FrogoIconButton(
+                icon = Icons.Default.Add,
+                onClick = { /* Action */ },
+                contentDescription = "Add item"
+            )
+            FrogoFloatingActionButton(
+                icon = Icons.Default.Add,
+                onClick = { /* Action */ },
+                contentDescription = "Add item"
+            )
             
             // Custom Avatar and Badges
             FrogoBadge(count = 5) {
@@ -307,7 +315,7 @@ fun WidgetScreen() {
                     modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    FrogoAnimationComposeType.values().take(8).forEach { type ->
+                    FrogoAnimationComposeType.entries.take(8).forEach { type ->
                         FilterChip(
                             selected = animType == type,
                             onClick = { animType = type },
@@ -328,16 +336,12 @@ fun WidgetScreen() {
                         Text("Trigger Animation", fontSize = 12.sp)
                     }
                     
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Checkbox(
-                            checked = isInfiniteAnim,
-                            onCheckedChange = { isInfiniteAnim = it }
-                        )
-                        Text("Infinite", fontSize = 12.sp)
-                    }
+                    FrogoCheckbox(
+                        checked = isInfiniteAnim,
+                        onCheckedChange = { isInfiniteAnim = it },
+                        label = "Infinite",
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
         }
@@ -370,6 +374,7 @@ fun WidgetScreen() {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(200.dp)
+                        .onSizeChanged { fireworksBoxSize = it }
                         .clip(RoundedCornerShape(8.dp))
                         .background(Color(0xFF121212))
                         .border(1.dp, Color.DarkGray, RoundedCornerShape(8.dp))
@@ -384,7 +389,7 @@ fun WidgetScreen() {
                     
                     Text(
                         text = "SANDBOX TOUCH AREA",
-                        color = Color.DarkGray,
+                        color = Color(0xFFB0B0B0),
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
                         textAlign = TextAlign.Center,
@@ -399,9 +404,11 @@ fun WidgetScreen() {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    val centerX = (fireworksBoxSize.width / 2f).takeIf { it > 0f } ?: 300f
+                    val centerY = (fireworksBoxSize.height / 2f).takeIf { it > 0f } ?: 300f
                     Button(
                         onClick = {
-                            fireworksState.explode(300f, 300f)
+                            fireworksState.explode(centerX, centerY)
                         },
                         modifier = Modifier.weight(1f)
                     ) {
@@ -412,7 +419,7 @@ fun WidgetScreen() {
                         onClick = {
                             isEmitting = !isEmitting
                             if (isEmitting) {
-                                fireworksState.startEmit(300f, 150f)
+                                fireworksState.startEmit(centerX, centerY)
                             } else {
                                 fireworksState.stopEmit()
                             }

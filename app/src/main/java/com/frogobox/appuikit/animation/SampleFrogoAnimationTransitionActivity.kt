@@ -14,11 +14,6 @@ class SampleFrogoAnimationTransitionActivity :
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        binding.apply {
-
-        }
-
     }
 
 }

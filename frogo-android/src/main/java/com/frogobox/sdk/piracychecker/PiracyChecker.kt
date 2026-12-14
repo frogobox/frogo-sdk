@@ -1,10 +1,10 @@
 package com.frogobox.sdk.piracychecker
 
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
 import android.provider.Settings
 import android.util.Log
@@ -231,29 +231,18 @@ class PiracyChecker(
     }
 
     private fun saveToSharedPreferences(preferences: SharedPreferences?) {
-        if (preferences != null) {
-            this.preferences = preferences
-        } else {
-            try {
-                this.preferences = (context as? Activity)?.getPreferences(Context.MODE_PRIVATE)
-            } catch (e: Exception) {
-                this.preferences =
-                    context?.getSharedPreferences(LIBRARY_PREFERENCES_NAME, Context.MODE_PRIVATE)
-            }
-        }
+        this.preferences = preferences ?: context?.applicationContext?.getSharedPreferences(
+            LIBRARY_PREFERENCES_NAME,
+            Context.MODE_PRIVATE
+        )
     }
 
     private fun saveToSharedPreferences(preferencesName: String?) {
-        if (preferencesName != null) {
-            this.preferences = context?.getSharedPreferences(preferencesName, Context.MODE_PRIVATE)
-        } else {
-            try {
-                this.preferences = (context as? Activity)?.getPreferences(Context.MODE_PRIVATE)
-            } catch (e: Exception) {
-                this.preferences =
-                    context?.getSharedPreferences(LIBRARY_PREFERENCES_NAME, Context.MODE_PRIVATE)
-            }
-        }
+        val name = preferencesName ?: LIBRARY_PREFERENCES_NAME
+        this.preferences = context?.applicationContext?.getSharedPreferences(
+            name,
+            Context.MODE_PRIVATE
+        )
     }
 
     fun display(display: Display): PiracyChecker {
@@ -345,13 +334,18 @@ class PiracyChecker(
                             unlicensedDialogTitle.orEmpty(), dialogContent.orEmpty()
                         )
 
-                        context?.let {
-                            dialog?.show(it) ?: {
-                                Log.e(
-                                    "PiracyChecker",
-                                    "Unlicensed dialog was not built properly. Make sure your context is an instance of Activity"
-                                )
-                            }()
+                        val hostActivity = context as? AppCompatActivity
+                        if (hostActivity != null &&
+                            !hostActivity.isFinishing &&
+                            !hostActivity.isDestroyed &&
+                            !hostActivity.supportFragmentManager.isStateSaved
+                        ) {
+                            dialog?.show(hostActivity)
+                        } else {
+                            Log.e(
+                                "PiracyChecker",
+                                "Unlicensed dialog was not built properly. Make sure your context is an instance of AppCompatActivity"
+                            )
                         }
                     } else {
                         val intent = Intent(context, LicenseActivity::class.java)
@@ -381,16 +375,21 @@ class PiracyChecker(
             doNotAllowCallback?.doNotAllow(PiracyCheckerError.BLOCK_PIRATE_APP, null)
         } else {
             if (enableLVL) {
+                val currentContext = context
+                if (currentContext == null) {
+                    onErrorCallback?.onError(PiracyCheckerError.UNKNOWN)
+                    return
+                }
                 val deviceId =
-                    Settings.Secure.getString(context?.contentResolver, Settings.Secure.ANDROID_ID)
+                    Settings.Secure.getString(currentContext.contentResolver, Settings.Secure.ANDROID_ID)
                 destroyLVLChecker()
                 libraryLVLChecker =
                     LibraryChecker(
-                        context,
+                        currentContext,
                         ServerManagedPolicy(
-                            context,
+                            currentContext,
                             AESObfuscator(
-                                SaltUtils.getSalt(context), context?.packageName, deviceId
+                                SaltUtils.getSalt(currentContext), currentContext.packageName, deviceId
                             )
                         ),
                         licenseBase64
@@ -482,7 +481,7 @@ class PiracyChecker(
     }
 
     private fun dismissDialog() {
-        dialog?.dismiss()
+        dialog?.dismissAllowingStateLoss()
         dialog = null
     }
 

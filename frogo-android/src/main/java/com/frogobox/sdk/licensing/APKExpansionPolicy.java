@@ -81,13 +81,36 @@ public class APKExpansionPolicy implements Policy {
         // Import old values
         SharedPreferences sp = context.getSharedPreferences(PREFS_FILE, Context.MODE_PRIVATE);
         mPreferences = new PreferenceObfuscator(sp, obfuscator);
-        mLastResponse = Integer.parseInt(
-                mPreferences.getString(PREF_LAST_RESPONSE, Integer.toString(RETRY)));
-        mValidityTimestamp = Long.parseLong(mPreferences.getString(PREF_VALIDITY_TIMESTAMP,
-                                                                   DEFAULT_VALIDITY_TIMESTAMP));
-        mRetryUntil = Long.parseLong(mPreferences.getString(PREF_RETRY_UNTIL, DEFAULT_RETRY_UNTIL));
-        mMaxRetries = Long.parseLong(mPreferences.getString(PREF_MAX_RETRIES, DEFAULT_MAX_RETRIES));
-        mRetryCount = Long.parseLong(mPreferences.getString(PREF_RETRY_COUNT, DEFAULT_RETRY_COUNT));
+        mLastResponse = parseIntSafe(
+                mPreferences.getString(PREF_LAST_RESPONSE, Integer.toString(RETRY)), RETRY);
+        mValidityTimestamp = parseLongSafe(
+                mPreferences.getString(PREF_VALIDITY_TIMESTAMP, DEFAULT_VALIDITY_TIMESTAMP), 0L);
+        mRetryUntil = parseLongSafe(
+                mPreferences.getString(PREF_RETRY_UNTIL, DEFAULT_RETRY_UNTIL), 0L);
+        mMaxRetries = parseLongSafe(
+                mPreferences.getString(PREF_MAX_RETRIES, DEFAULT_MAX_RETRIES), 0L);
+        mRetryCount = parseLongSafe(
+                mPreferences.getString(PREF_RETRY_COUNT, DEFAULT_RETRY_COUNT), 0L);
+    }
+
+    private static int parseIntSafe(String value, int fallback) {
+        if (value == null) return fallback;
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            Log.w(TAG, "Invalid integer preference value: " + value);
+            return fallback;
+        }
+    }
+
+    private static long parseLongSafe(String value, long fallback) {
+        if (value == null) return fallback;
+        try {
+            return Long.parseLong(value);
+        } catch (NumberFormatException e) {
+            Log.w(TAG, "Invalid long preference value: " + value);
+            return fallback;
+        }
     }
 
     /**
@@ -127,7 +150,7 @@ public class APKExpansionPolicy implements Policy {
 
         if (response == LICENSED) {
             // Update server policy data
-            Map<String, String> extras = decodeExtras(rawData.extra);
+            Map<String, String> extras = decodeExtras(rawData != null ? rawData.extra : null);
             mLastResponse = response;
             setValidityTimestamp(Long.toString(System.currentTimeMillis() + MILLIS_PER_MINUTE));
             Set<String> keys = extras.keySet();
@@ -139,14 +162,21 @@ public class APKExpansionPolicy implements Policy {
                 } else if (key.equals("GR")) {
                     setMaxRetries(extras.get(key));
                 } else if (key.startsWith("FILE_URL")) {
-                    int index = Integer.parseInt(key.substring("FILE_URL".length())) - 1;
-                    setExpansionURL(index, extras.get(key));
+                    int index = parseIntSafe(key.substring("FILE_URL".length()), 0) - 1;
+                    if (index >= 0) {
+                        setExpansionURL(index, extras.get(key));
+                    }
                 } else if (key.startsWith("FILE_NAME")) {
-                    int index = Integer.parseInt(key.substring("FILE_NAME".length())) - 1;
-                    setExpansionFileName(index, extras.get(key));
+                    int index = parseIntSafe(key.substring("FILE_NAME".length()), 0) - 1;
+                    if (index >= 0) {
+                        setExpansionFileName(index, extras.get(key));
+                    }
                 } else if (key.startsWith("FILE_SIZE")) {
-                    int index = Integer.parseInt(key.substring("FILE_SIZE".length())) - 1;
-                    setExpansionFileSize(index, Long.parseLong(extras.get(key)));
+                    int index = parseIntSafe(key.substring("FILE_SIZE".length()), 0) - 1;
+                    long size = parseLongSafe(extras.get(key), -1L);
+                    if (index >= 0 && size >= 0L) {
+                        setExpansionFileSize(index, size);
+                    }
                 }
             }
         } else if (response == NOT_LICENSED) {

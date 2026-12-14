@@ -40,7 +40,6 @@ class FrogoWebViewActivityTest {
 
     @Test
     fun testStartActivityExtHelper() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
         val url = "https://github.com/amirisback"
         val title = "Developer Github"
 

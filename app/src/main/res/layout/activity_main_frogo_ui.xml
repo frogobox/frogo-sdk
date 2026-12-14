@@ -34,7 +34,7 @@
                     android:id="@+id/tv_title_animation"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Frogo Animation"
+                    android:text="@string/title_frogo_animation"
                     android:textAppearance="?attr/textAppearanceTitleMedium"
                     android:textColor="?attr/colorOnSurface"
                     android:textStyle="bold" />
@@ -44,7 +44,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Attention animations, view transitions, and motion presets."
+                    android:text="@string/desc_frogo_animation"
                     android:textAppearance="?attr/textAppearanceBodyMedium"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
@@ -75,7 +75,7 @@
                     android:id="@+id/tv_title_loading"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Frogo Loading Indicator"
+                    android:text="@string/title_frogo_loading_indicator"
                     android:textAppearance="?attr/textAppearanceTitleMedium"
                     android:textColor="?attr/colorOnSurface"
                     android:textStyle="bold" />
@@ -85,7 +85,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="24+ customizable pulse, ball, spin, and line loading indicators."
+                    android:text="@string/desc_frogo_loading_indicator"
                     android:textAppearance="?attr/textAppearanceBodyMedium"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 

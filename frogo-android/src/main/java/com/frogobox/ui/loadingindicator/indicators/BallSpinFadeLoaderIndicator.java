@@ -53,7 +53,7 @@ public class BallSpinFadeLoaderIndicator extends Indicator {
     @Override
     public ArrayList<ValueAnimator> onCreateAnimators() {
         ArrayList<ValueAnimator> animators = new ArrayList<>();
-        int[] delays = {0, 120, 240, 360, 480, 600, 720, 780, 840};
+        int[] delays = {0, 120, 240, 360, 480, 600, 720, 780};
         for (int i = 0; i < 8; i++) {
             final int index = i;
             ValueAnimator scaleAnim = ValueAnimator.ofFloat(1, 0.4f, 1);

@@ -1,8 +1,10 @@
 package com.frogobox.ui.loadingindicator
 
 import android.content.Context
+import android.app.Activity
 import android.graphics.Color
 import android.view.View
+import org.robolectric.Robolectric
 import androidx.test.core.app.ApplicationProvider
 import com.frogobox.ui.loadingindicator.indicators.BallClipRotateIndicator
 import com.frogobox.ui.loadingindicator.indicators.BallPulseIndicator
@@ -13,6 +15,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
+import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 class FrogoLoadingIndicatorViewTest {
@@ -75,13 +79,20 @@ class FrogoLoadingIndicatorViewTest {
 
     @Test
     fun testShowAndHideStandard() {
-        val view = FrogoLoadingIndicatorView(context)
-        
-        // Show schedules/posts show
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val view = FrogoLoadingIndicatorView(activity)
+        activity.setContentView(view)
+        view.visibility = View.GONE
+        assertEquals(View.GONE, view.visibility)
+
+        // Show posts delayed runnable (MIN_DELAY = 500ms)
         view.show()
-        // Default show posts delayed, let's verify visibility is visible or handled
-        // If no delay has elapsed, we can still manually trigger hide or test visibility changes
+        ShadowLooper.idleMainLooper(600, TimeUnit.MILLISECONDS)
+        assertEquals(View.VISIBLE, view.visibility)
+
+        // Hide hides immediately or posts delayed hide depending on elapsed MIN_SHOW_TIME
         view.hide()
+        ShadowLooper.idleMainLooper(600, TimeUnit.MILLISECONDS)
         assertEquals(View.GONE, view.visibility)
     }
 

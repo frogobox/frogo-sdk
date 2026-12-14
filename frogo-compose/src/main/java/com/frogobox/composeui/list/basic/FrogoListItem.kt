@@ -1,6 +1,5 @@
 package com.frogobox.composeui.list.basic
 
-import androidx.compose.foundation.clickable
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
@@ -19,19 +18,26 @@ fun FrogoListItem(
     onClick: (() -> Unit)? = null,
     colors: ListItemColors = ListItemDefaults.colors()
 ) {
-    val clickableModifier = if (onClick != null) {
-        Modifier.clickable { onClick() }
+    if (onClick != null) {
+        ListItem(
+            onClick = onClick,
+            modifier = modifier,
+            leadingContent = leadingContent,
+            trailingContent = trailingContent,
+            overlineContent = overlineText?.let { { Text(text = it) } },
+            supportingContent = supportingText?.let { { Text(text = it) } },
+            colors = colors,
+            content = { Text(text = headlineText) }
+        )
     } else {
-        Modifier
+        ListItem(
+            modifier = modifier,
+            leadingContent = leadingContent,
+            trailingContent = trailingContent,
+            overlineContent = overlineText?.let { { Text(text = it) } },
+            supportingContent = supportingText?.let { { Text(text = it) } },
+            colors = colors,
+            content = { Text(text = headlineText) }
+        )
     }
-
-    ListItem(
-        headlineContent = { Text(text = headlineText) },
-        modifier = modifier.then(clickableModifier),
-        supportingContent = supportingText?.let { { Text(text = it) } },
-        overlineContent = overlineText?.let { { Text(text = it) } },
-        leadingContent = leadingContent,
-        trailingContent = trailingContent,
-        colors = colors
-    )
 }

@@ -15,7 +15,6 @@ import com.frogobox.sdk.view.FrogoBindActivity
 class FrogoImageViewActivity : FrogoBindActivity<ActivityFrogoImageViewBinding>() {
 
     companion object {
-        const val IMAGE_VIEW_ID = "image_view_id"
         const val IMAGE_BITMAP = "image_bitmap"
         const val IMAGE_DRAWABLE = "image_drawable"
         const val IMAGE_URI = "image_uri"

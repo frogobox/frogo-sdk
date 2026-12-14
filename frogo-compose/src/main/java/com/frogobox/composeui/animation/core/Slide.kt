@@ -51,7 +51,7 @@ object Slide : ISlide {
 
     override fun InLeft(view: View): AnimatorSet {
 
-        val parent = view.parent as ViewGroup
+        val parent = view.parent as? ViewGroup ?: return AnimatorSet()
         val distance = (parent.width - view.left).toFloat()
 
         val object1 = ObjectAnimator.ofFloat(view, "alpha", 0f, 1f)
@@ -65,7 +65,7 @@ object Slide : ISlide {
 
     override fun InRight(view: View): AnimatorSet {
 
-        val parent = view.parent as ViewGroup
+        val parent = view.parent as? ViewGroup ?: return AnimatorSet()
         val distance = (parent.width - view.left).toFloat()
 
         val object1 = ObjectAnimator.ofFloat(view, "alpha", 0f, 1f)
@@ -79,7 +79,7 @@ object Slide : ISlide {
 
     override fun InUp(view: View): AnimatorSet {
 
-        val parent = view.parent as ViewGroup
+        val parent = view.parent as? ViewGroup ?: return AnimatorSet()
         val distance = (parent.height - view.top).toFloat()
 
         val object1 = ObjectAnimator.ofFloat(view, "alpha", 0f, 1f)
@@ -93,7 +93,7 @@ object Slide : ISlide {
 
     override fun OutDown(view: View): AnimatorSet {
 
-        val parent = view.parent as ViewGroup
+        val parent = view.parent as? ViewGroup ?: return AnimatorSet()
         val distance = (parent.height - view.top).toFloat()
 
         val object1 = ObjectAnimator.ofFloat(view, "alpha", 1f, 0f)
@@ -120,7 +120,7 @@ object Slide : ISlide {
 
     override fun OutRight(view: View): AnimatorSet {
 
-        val parent = view.parent as ViewGroup
+        val parent = view.parent as? ViewGroup ?: return AnimatorSet()
         val distance = (parent.width - view.left).toFloat()
 
         val object1 = ObjectAnimator.ofFloat(view, "alpha", 1f, 0f)

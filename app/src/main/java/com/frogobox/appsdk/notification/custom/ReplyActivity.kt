@@ -51,7 +51,7 @@ class ReplyActivity : BaseActivity<ActivityReplyBinding>() {
 
     private fun sendMessage(notifyId: Int, messageId: Int) {
         updateNotification(notifyId)
-        val message = binding.editReply.text.toString().trim { it <= ' ' }
+        val message = binding.editReply.text.toString().trim()
         Toast.makeText(this, "Message ID: $messageId\nMessage: $message", Toast.LENGTH_SHORT).show()
         finish()
     }
@@ -60,7 +60,7 @@ class ReplyActivity : BaseActivity<ActivityReplyBinding>() {
 
         FrogoNotification.Inject(this)
             .setChannelId(CHANNEL_ID)
-            .setChannelName(CHANNEL_NAME as String)
+            .setChannelName(CHANNEL_NAME)
             .setSmallIcon(com.frogobox.sdk.R.drawable.ic_frogo_notif)
             .setContentTitle(getString(R.string.notif_title_sent))
             .setContentText(getString(R.string.notif_content_sent))

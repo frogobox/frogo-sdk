@@ -38,7 +38,7 @@ class NotificationBroadcastReceiver : BroadcastReceiver() {
     private fun updateNotification(context: Context, notifyId: Int) {
         FrogoNotification.Inject(context)
             .setChannelId(CHANNEL_ID)
-            .setChannelName(CHANNEL_NAME as String)
+            .setChannelName(CHANNEL_NAME)
             .setSmallIcon(com.frogobox.sdk.R.drawable.ic_frogo_notif)
             .setContentTitle(context.getString(R.string.notif_title_sent))
             .setContentText(context.getString(R.string.notif_content_sent))

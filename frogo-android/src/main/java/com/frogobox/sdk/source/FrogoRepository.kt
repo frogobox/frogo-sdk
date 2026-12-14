@@ -17,6 +17,11 @@ import com.frogobox.sdk.delegate.preference.PreferenceDelegates
  */
 
 open class FrogoRepository(
-    private val remoteDataSource: FrogoRemoteDataSource? = null,
     private val localDataSource: FrogoLocalDataSource
-) : CoreDataSource(), PreferenceDelegates by localDataSource
+) : CoreDataSource(), PreferenceDelegates by localDataSource {
+
+    constructor(
+        remoteDataSource: FrogoRemoteDataSource?,
+        localDataSource: FrogoLocalDataSource
+    ) : this(localDataSource)
+}

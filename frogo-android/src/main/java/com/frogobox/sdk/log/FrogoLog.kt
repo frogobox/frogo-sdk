@@ -119,8 +119,9 @@ object FrogoLog : ILog {
 
     // Function Log Debug
     override fun d(msg: String?, context: Context) {
-        Log.d(tag(), "${lineNumber()}: $msg")
-        showToastSafe(context, "${lineNumber()}: $msg")
+        val formatted = "${lineNumber()}: $msg"
+        Log.d(tag(), formatted)
+        showToastSafe(context, formatted)
     }
 
     // Function Log Simple Verbose without message params
@@ -131,8 +132,9 @@ object FrogoLog : ILog {
 
     // Function Log Verbose
     override fun v(msg: String?, context: Context) {
-        Log.v(tag(), "${lineNumber()}: $msg")
-        showToastSafe(context, "${lineNumber()}: $msg")
+        val formatted = "${lineNumber()}: $msg"
+        Log.v(tag(), formatted)
+        showToastSafe(context, formatted)
     }
 
     // Function Log Simple Info without message params
@@ -143,8 +145,9 @@ object FrogoLog : ILog {
 
     // Function Log Info
     override fun i(msg: String?, context: Context) {
-        Log.i(tag(), "${lineNumber()}: $msg")
-        showToastSafe(context, "${lineNumber()}: $msg")
+        val formatted = "${lineNumber()}: $msg"
+        Log.i(tag(), formatted)
+        showToastSafe(context, formatted)
     }
 
     // Function Log Simple Warn without message params
@@ -155,20 +158,23 @@ object FrogoLog : ILog {
 
     // Function Log Warn
     override fun w(msg: String?, context: Context) {
-        Log.w(tag(), "${lineNumber()}: $msg")
-        showToastSafe(context, "${lineNumber()}: $msg")
+        val formatted = "${lineNumber()}: $msg"
+        Log.w(tag(), formatted)
+        showToastSafe(context, formatted)
     }
 
     // Function Log Warn
     override fun w(e: Exception?, context: Context) {
-        Log.w(tag(), "${lineNumber()}: ${e?.localizedMessage}")
-        showToastSafe(context, "${lineNumber()}: ${e?.localizedMessage}")
+        val formatted = "${lineNumber()}: ${e?.localizedMessage}"
+        Log.w(tag(), formatted)
+        showToastSafe(context, formatted)
     }
 
     // Function Log Warn
     override fun w(e: Throwable?, context: Context) {
-        Log.w(tag(), "${lineNumber()}: ${e?.localizedMessage}")
-        showToastSafe(context, "${lineNumber()}: ${e?.localizedMessage}")
+        val formatted = "${lineNumber()}: ${e?.localizedMessage}"
+        Log.w(tag(), formatted)
+        showToastSafe(context, formatted)
     }
 
     // Function Log Simple Error without message params
@@ -179,8 +185,9 @@ object FrogoLog : ILog {
 
     // Function Log Error
     override fun e(msg: String?, context: Context) {
-        Log.e(tag(), "${lineNumber()}: $msg")
-        showToastSafe(context, "${lineNumber()}: $msg")
+        val formatted = "${lineNumber()}: $msg"
+        Log.e(tag(), formatted)
+        showToastSafe(context, formatted)
     }
 
 }

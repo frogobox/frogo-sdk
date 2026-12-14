@@ -23,10 +23,6 @@ abstract class CoreMainActivity<VB : ViewBinding> : BaseActivity<VB>(),
         setupPiracyDelegatesDebug(setupDebugMode())
     }
 
-    override fun setupDebugMode(): Boolean {
-        return com.frogobox.BuildConfig.DEBUG
-    }
-
     override fun setupPiracyMode() {
         connectPiracyChecker(object : PiracyCallback {
             override fun doOnPirated(message: PiracyMessage) {

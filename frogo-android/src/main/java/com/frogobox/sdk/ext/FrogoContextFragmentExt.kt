@@ -18,11 +18,9 @@ import androidx.fragment.app.Fragment
  *
  */
 
-private const val TAG = "FrogoContextFragmentExt"
-
 fun <Model> Fragment.newInstanceExt(argsKey: String, data: Model) {
     val argsData = data.toJson()
-    val bundleArgs = Bundle().apply {
+    val bundleArgs = (this.arguments ?: Bundle()).apply {
         putString(argsKey, argsData)
     }
     this.arguments = bundleArgs

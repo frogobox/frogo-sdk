@@ -1,11 +1,13 @@
 package com.frogobox.sdk.ext
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.os.Parcelable
 import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
+import com.frogobox.sdk.log.FLog
 import com.frogobox.sdk.ui.FrogoImageViewActivity
 
 
@@ -98,7 +100,11 @@ fun Context.startActivityExtShareApp(subject: String, text: String) {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
     }
-    startActivity(chooser)
+    try {
+        startActivity(chooser)
+    } catch (e: ActivityNotFoundException) {
+        FLog.e("startActivityExtShareApp failed: ${e.message.orEmpty()}")
+    }
 }
 
 fun Context.startActivityExtOpenApp(url: String) {
@@ -107,7 +113,11 @@ fun Context.startActivityExtOpenApp(url: String) {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
     }
-    startActivity(intent)
+    try {
+        startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        FLog.e("startActivityExtOpenApp failed: ${e.message.orEmpty()}")
+    }
 }
 
 // -------------------------------------------------------------------------------------------------

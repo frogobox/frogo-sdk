@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.appcompat.app.AlertDialog
 import androidx.core.net.toUri
 import com.frogobox.BaseActivity
+import com.frogobox.BuildConfig
 import com.frogobox.R
 import com.frogobox.databinding.ActivityPiracyBinding
 import com.frogobox.sdk.piracychecker.allow
@@ -35,7 +36,9 @@ class KotlinActivity : BaseActivity<ActivityPiracyBinding>() {
         binding.apply {
 
             // Show APK signature
-            apkSignatures.forEach { Log.e("Signature", it) }
+            if (BuildConfig.DEBUG) {
+                apkSignatures.forEach { Log.e("Signature", it) }
+            }
 
             layoutContentMain.apply {
 
@@ -81,7 +84,9 @@ class KotlinActivity : BaseActivity<ActivityPiracyBinding>() {
     private fun readSignature() {
         val dialogMessage = StringBuilder()
         apkSignatures.forEach {
-            Log.e("Signature", it)
+            if (BuildConfig.DEBUG) {
+                Log.e("Signature", it)
+            }
             dialogMessage.append("* ").append(it).append("\n")
         }
         AlertDialog.Builder(this)

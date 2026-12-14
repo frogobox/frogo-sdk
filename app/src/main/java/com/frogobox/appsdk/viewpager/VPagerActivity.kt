@@ -2,7 +2,6 @@ package com.frogobox.appsdk.viewpager
 
 import android.os.Bundle
 import com.frogobox.BaseActivity
-import com.frogobox.appsdk.news.NewsMainFragment
 import com.frogobox.databinding.ActivityVpagerBinding
 import com.frogobox.sdk.ext.getViewPager2Adapter
 import com.frogobox.sdk.ext.setupWithViewPager2
@@ -18,7 +17,7 @@ class VPagerActivity : BaseActivity<ActivityVpagerBinding>() {
         setupDetailActivity("ViewPager2")
         binding.viewPager2.adapter = getViewPager2Adapter().apply {
             addFragment(VPagerFragment(), "Fragment 1")
-            addFragment(NewsMainFragment(), "Fragment 2")
+            addFragment(VPagerFragment(), "Fragment 2")
             addFragment(VPagerFragment(), "Fragment 3")
         }
 

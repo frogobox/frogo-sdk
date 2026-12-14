@@ -47,6 +47,7 @@ class FrogoPagerHelper2(fragmentManager: FragmentManager, lifecycle: Lifecycle) 
 
     override fun addFragment(fragment: Fragment) {
         fragments.add(fragment)
+        titles.add("")
     }
 
     override fun addFragment(fragment: Fragment, title: String) {

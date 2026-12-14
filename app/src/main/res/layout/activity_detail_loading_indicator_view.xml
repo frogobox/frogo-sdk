@@ -4,7 +4,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFE75764"
     android:orientation="vertical">
 
     <TextView
@@ -35,7 +34,7 @@
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/frogo_dimen_16dp"
         android:onClick="showClick"
-        android:text="SHOW"
+        android:text="@string/btn_show"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
@@ -43,9 +42,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/frogo_dimen_16dp"
-        android:layout_weight="1"
         android:onClick="hideClick"
-        android:text="HIDE"
+        android:text="@string/btn_hide"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 

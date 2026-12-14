@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -50,7 +51,8 @@ private fun FrogoGridCardContainer(
         .fillMaxWidth()
         .padding(end = 16.dp, bottom = 16.dp)
 
-    val boxModifier = widthModifier
+    val boxModifier = modifier
+        .then(widthModifier)
         .shadow(elevation = 2.dp, shape = cardShape)
         .clip(cardShape)
         .background(
@@ -65,7 +67,6 @@ private fun FrogoGridCardContainer(
             }
         )
         .padding(16.dp)
-        .then(modifier)
 
     Box(modifier = boxModifier) {
         content()
@@ -231,7 +232,7 @@ fun FrogoRvGridType4(
                 contentDescription = title,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(150.dp)
+                    .aspectRatio(1f)
                     .clip(CircleShape),
                 contentScale = ContentScale.Crop
             )
@@ -264,7 +265,7 @@ fun FrogoRvGridType5(
                 contentDescription = title,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(150.dp)
+                    .aspectRatio(1f)
                     .clip(CircleShape),
                 contentScale = ContentScale.Crop
             )
@@ -299,7 +300,7 @@ fun FrogoRvGridType6(
                 contentDescription = title,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(150.dp)
+                    .aspectRatio(1f)
                     .clip(CircleShape),
                 contentScale = ContentScale.Crop
             )

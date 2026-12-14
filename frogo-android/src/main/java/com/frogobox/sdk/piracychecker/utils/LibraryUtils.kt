@@ -16,6 +16,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.core.content.pm.PackageInfoCompat
 import com.frogobox.sdk.R
+import com.frogobox.sdk.ext.getInstallerId
 import com.frogobox.sdk.piracychecker.enums.AppType
 import com.frogobox.sdk.piracychecker.enums.InstallerID
 import com.frogobox.sdk.piracychecker.enums.PirateApp
@@ -73,23 +74,12 @@ private fun Context.verifySigningCertificate(appSignature: String?): Boolean =
     appSignature?.let { appSign -> currentSignatures.any { it == appSign } } ?: false
 
 internal fun Context.verifySigningCertificates(appSignatures: Array<String>): Boolean {
-    var validCount = 0
-    appSignatures.forEach { if (verifySigningCertificate(it)) validCount += 1 }
-    return validCount >= appSignatures.size
+    return appSignatures.isNotEmpty() && appSignatures.any { verifySigningCertificate(it) }
 }
 
 internal fun Context.verifyInstallerId(installerID: List<InstallerID>): Boolean {
     val validInstallers = ArrayList<String>()
-    val installer = try {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            packageManager.getInstallSourceInfo(packageName).installingPackageName
-        } else {
-            val method = packageManager.javaClass.getMethod("getInstallerPackageName", String::class.java)
-            method.invoke(packageManager, packageName) as? String
-        }
-    } catch (e: Exception) {
-        null
-    }
+    val installer = getInstallerId()
     for (id in installerID) {
         validInstallers.addAll(id.toIDs())
     }
@@ -103,8 +93,8 @@ internal fun Context.getPirateApp(
     folders: Boolean,
     apks: Boolean,
     extraApps: ArrayList<PirateApp>
-                                 ): PirateApp? {
-    if (!lpf && !stores && extraApps.isEmpty()) return null
+): PirateApp? {
+    if (!lpf && !stores && !folders && !apks && extraApps.isEmpty()) return null
     
     val apps = getApps(extraApps)
     var installed = false
@@ -118,7 +108,7 @@ internal fun Context.getPirateApp(
             val checkStore = stores && app.type == AppType.STORE
             val checkOther = app.type == AppType.OTHER
             if (checkLPF || checkStore || checkOther) {
-                installed = list?.any { it.packageName.contains(app.packageName) } ?: false
+                installed = list?.any { it.packageName == app.packageName } ?: false
                 if (!installed) {
                     installed = isIntentAvailable(pm.getLaunchIntentForPackage(app.packageName))
                 }
@@ -597,20 +587,28 @@ private fun Context.isIntentAvailable(intent: Intent?): Boolean {
 
 private fun Context.hasPermissions(): Boolean {
     return try {
-        if (!shouldAskPermission(Manifest.permission.READ_EXTERNAL_STORAGE)) {
-            true
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ActivityCompat.checkSelfPermission(
+                this,
+                Manifest.permission.READ_MEDIA_IMAGES
+            ) == PackageManager.PERMISSION_GRANTED ||
+                ActivityCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.READ_MEDIA_VIDEO
+                ) == PackageManager.PERMISSION_GRANTED ||
+                ActivityCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.READ_MEDIA_AUDIO
+                ) == PackageManager.PERMISSION_GRANTED
         } else {
-            val activity = this as? Activity
-            activity?.let { !ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.READ_EXTERNAL_STORAGE) } ?: false
+            ActivityCompat.checkSelfPermission(
+                this,
+                Manifest.permission.READ_EXTERNAL_STORAGE
+            ) == PackageManager.PERMISSION_GRANTED
         }
     } catch (e: Exception) {
         false
     }
-}
-
-private fun Context.shouldAskPermission(permission: String): Boolean {
-    val permissionResult = ActivityCompat.checkSelfPermission(this, permission)
-    return permissionResult != PackageManager.PERMISSION_GRANTED
 }
 
 private fun String.equalsIgnoreCase(other: String) = this.equals(other, true)

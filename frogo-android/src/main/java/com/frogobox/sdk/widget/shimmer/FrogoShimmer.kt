@@ -103,7 +103,8 @@ class FrogoShimmer internal constructor() {
     internal fun updateBounds(viewWidth: Int, viewHeight: Int) {
         val magnitude = maxOf(viewWidth, viewHeight)
         val rad = Math.PI / 2.0 - Math.toRadians((tilt % 90f).toDouble())
-        val hyp = magnitude / Math.sin(rad)
+        val sinRad = Math.sin(rad)
+        val hyp = if (Math.abs(sinRad) > 1e-6) magnitude / sinRad else magnitude.toDouble()
         val padding = 3 * ((hyp - magnitude) / 2.0).roundToInt()
         bounds.set(
             -padding.toFloat(),

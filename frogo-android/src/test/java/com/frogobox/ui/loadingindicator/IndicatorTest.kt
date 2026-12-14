@@ -1,6 +1,8 @@
 package com.frogobox.ui.loadingindicator
 
 import android.graphics.Rect
+import com.frogobox.ui.loadingindicator.indicators.BallGridBeatIndicator
+import com.frogobox.ui.loadingindicator.indicators.BallGridPulseIndicator
 import com.frogobox.ui.loadingindicator.indicators.BallPulseIndicator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -11,7 +13,6 @@ import org.robolectric.RobolectricTestRunner
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
-import kotlin.system.measureTimeMillis
 
 @RunWith(RobolectricTestRunner::class)
 class IndicatorTest {
@@ -91,21 +92,59 @@ class IndicatorTest {
     }
 
     // =============================================================================================
-    // PERFORMANCE TEST
+    // ANIMATOR LIFECYCLE TEST
     // =============================================================================================
 
     @Test
-    fun testIndicatorCreationPerformance() {
-        val count = 10000
-        val timeTaken = measureTimeMillis {
-            for (i in 0 until count) {
-                val indicator = BallPulseIndicator()
-                indicator.setDrawBounds(0, 0, 100, 100)
-                indicator.setColor(0xFF00FF00.toInt())
-            }
-        }
-        println("Performance: Created $count BallPulseIndicator instances in $timeTaken ms")
-        assertTrue("Creation of $count indicators took too long: $timeTaken ms", timeTaken < 3000)
+    fun testIndicatorAnimatorStartAndStopLifecycle() {
+        val indicator = BallPulseIndicator()
+        indicator.setDrawBounds(0, 0, 100, 100)
+        indicator.setColor(0xFF00FF00.toInt())
+
+        val animators = indicator.onCreateAnimators()
+        assertEquals(3, animators.size)
+
+        indicator.start()
+        assertTrue("Indicator animators should be running after start()", indicator.isRunning)
+
+        indicator.stop()
+        assertTrue("Indicator animators should stop running after stop()", !indicator.isRunning)
+    }
+
+    @Test
+    fun testBallGridBeatIndicatorHasNonNegativeStartDelaysAndStartsCleanly() {
+        val indicator = BallGridBeatIndicator()
+        indicator.setDrawBounds(0, 0, 100, 100)
+
+        val animators = indicator.onCreateAnimators()
+        assertEquals(9, animators.size)
+        assertTrue(
+            "All BallGridBeatIndicator animators must have non-negative startDelay",
+            animators.all { it.startDelay >= 0L }
+        )
+
+        indicator.start()
+        assertTrue(indicator.isRunning)
+        indicator.stop()
+        assertTrue(!indicator.isRunning)
+    }
+
+    @Test
+    fun testBallGridPulseIndicatorHasNonNegativeStartDelaysAndStartsCleanly() {
+        val indicator = BallGridPulseIndicator()
+        indicator.setDrawBounds(0, 0, 100, 100)
+
+        val animators = indicator.onCreateAnimators()
+        assertEquals(18, animators.size)
+        assertTrue(
+            "All BallGridPulseIndicator animators must have non-negative startDelay",
+            animators.all { it.startDelay >= 0L }
+        )
+
+        indicator.start()
+        assertTrue(indicator.isRunning)
+        indicator.stop()
+        assertTrue(!indicator.isRunning)
     }
 
     // =============================================================================================

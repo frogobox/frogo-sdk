@@ -1,5 +1,6 @@
 package com.frogobox.sdk.delegate.piracy
 
+import android.app.Activity
 import android.content.Context
 import android.os.Build
 import androidx.appcompat.app.AlertDialog
@@ -35,21 +36,22 @@ class PiracyDelegatesImpl : PiracyDelegates {
 
     companion object {
         val TAG: String = PiracyDelegatesImpl::class.java.simpleName
+        private const val DEFAULT_SIGNING_CERTIFICATE = "478yYkKAQF+KST8y4ATKvHkYibo="
+        private const val DEFAULT_BLOCK_PREFS_FILE = "license_checker"
+        private const val DEFAULT_BLOCK_PREF_KEY = "block"
     }
 
     private var piracyCheckerIsDebug = true
     private var piracyCheckerDisplay = Display.DIALOG
     private var piracyDelegateContext: Context? = null
     private var piracyDelegateActivity: AppCompatActivity? = null
+    private var configuredSigningCertificates: Array<String> = emptyArray()
+    private var configuredBlockPrefsFile: String = DEFAULT_BLOCK_PREFS_FILE
+    private var configuredBlockPrefKey: String = DEFAULT_BLOCK_PREF_KEY
 
     private fun requireContext(): Context {
         return piracyDelegateContext
             ?: error("Must call setupPiracyDelegate() before using piracy checker")
-    }
-
-    private fun requireActivity(): AppCompatActivity {
-        return piracyDelegateActivity
-            ?: error("Must call setupPiracyDelegate() with a non-null activity")
     }
 
     override fun setupPiracyDelegatesDebug(isDebug: Boolean) {
@@ -69,6 +71,15 @@ class PiracyDelegatesImpl : PiracyDelegates {
     override fun setupPiracyDelegate(context: Context, activity: AppCompatActivity?) {
         piracyDelegateContext = context
         piracyDelegateActivity = activity
+    }
+
+    override fun setupSigningCertificates(vararg certificates: String) {
+        configuredSigningCertificates = certificates.filter { it.isNotBlank() }.toTypedArray()
+    }
+
+    override fun setupUnauthorizedAppBlockPrefs(preferencesName: String, preferenceName: String) {
+        configuredBlockPrefsFile = preferencesName
+        configuredBlockPrefKey = preferenceName
     }
 
     override fun connectPiracyChecker(callback: PiracyCallback?) {
@@ -112,11 +123,12 @@ class PiracyDelegatesImpl : PiracyDelegates {
             object : SimpleDialogUtil.OnDialogClickListener {
                 override fun positiveButton() {
                     callback?.doOnPirated(message)
-                    requireActivity().finishAffinity()
+                    (piracyDelegateActivity ?: (piracyDelegateContext as? Activity))?.finishAffinity()
                 }
 
                 override fun negativeButton() {
-                   // TODO
+                    callback?.doOnPirated(message)
+                    (piracyDelegateActivity ?: (piracyDelegateContext as? Activity))?.finishAffinity()
                 }
             }
         )
@@ -186,10 +198,25 @@ class PiracyDelegatesImpl : PiracyDelegates {
     }
 
     override fun verifySignature(callback: PiracyCallback?) {
+        val certs = if (configuredSigningCertificates.isNotEmpty()) {
+            configuredSigningCertificates.toList()
+        } else {
+            listOf(DEFAULT_SIGNING_CERTIFICATE)
+        }
+        verifySignature(certs, callback)
+    }
+
+    override fun verifySignature(signingCertificates: List<String>, callback: PiracyCallback?) {
+        val certs = if (signingCertificates.isNotEmpty()) {
+            signingCertificates.toTypedArray()
+        } else if (configuredSigningCertificates.isNotEmpty()) {
+            configuredSigningCertificates
+        } else {
+            arrayOf(DEFAULT_SIGNING_CERTIFICATE)
+        }
         requireContext().piracyChecker {
             if (callback != null) {
-                enableSigningCertificates("478yYkKAQF+KST8y4ATKvHkYibo=") // Wrong signature
-                // enableSigningCertificates("VHZs2aiTBiap/F+AYhYeppy0aF0=") // Right signature
+                enableSigningCertificates(*certs)
 
                 callback {
                     doNotAllow { _, _ ->
@@ -198,8 +225,7 @@ class PiracyDelegatesImpl : PiracyDelegates {
                 }
             } else {
                 display(piracyCheckerDisplay)
-                enableSigningCertificates("478yYkKAQF+KST8y4ATKvHkYibo=") // Wrong signature
-                // enableSigningCertificates("VHZs2aiTBiap/F+AYhYeppy0aF0=") // Right signature
+                enableSigningCertificates(*certs)
             }
         }.start()
     }
@@ -239,10 +265,18 @@ class PiracyDelegatesImpl : PiracyDelegates {
     }
 
     override fun verifyUnauthorizedApps(callback: PiracyCallback?) {
+        verifyUnauthorizedApps(configuredBlockPrefsFile, configuredBlockPrefKey, callback)
+    }
+
+    override fun verifyUnauthorizedApps(
+        preferencesName: String,
+        preferenceName: String,
+        callback: PiracyCallback?
+    ) {
         requireContext().piracyChecker {
             if (callback != null) {
                 enableUnauthorizedAppsCheck()
-                blockIfUnauthorizedAppUninstalled("license_checker", "block")
+                blockIfUnauthorizedAppUninstalled(preferencesName, preferenceName)
                 callback {
                     doNotAllow { _, _ ->
                         callback.doOnPirated(piracyMessage())
@@ -251,10 +285,8 @@ class PiracyDelegatesImpl : PiracyDelegates {
             } else {
                 display(piracyCheckerDisplay)
                 enableUnauthorizedAppsCheck()
-                blockIfUnauthorizedAppUninstalled("license_checker", "block")
-
+                blockIfUnauthorizedAppUninstalled(preferencesName, preferenceName)
             }
-
         }.start()
     }
 

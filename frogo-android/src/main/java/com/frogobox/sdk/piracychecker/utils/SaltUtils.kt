@@ -3,7 +3,7 @@ package com.frogobox.sdk.piracychecker.utils
 import android.content.Context
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
-import java.util.Random
+import java.security.SecureRandom
 
 /**
  * Credits to Aidan Follestad (afollestad)
@@ -26,12 +26,8 @@ internal object SaltUtils {
     
     private fun generateSalt(context: Context?) {
         mSalt = ByteArray(20)
-        val randomGenerator = Random()
-        mSalt?.let {
-            for (i in 0..19) {
-                it[i] = (randomGenerator.nextInt(600) - 300).toByte()
-            }
-        }
+        val randomGenerator = SecureRandom()
+        mSalt?.let { randomGenerator.nextBytes(it) }
         context ?: return
         PreferenceManager.getDefaultSharedPreferences(context).edit {
             putString(

@@ -50,7 +50,7 @@ class FrogoAnimation : IFrogoAnimation {
     private var mRepeatCount = ObjectAnimator.INFINITE
     private var mRepeatMode = ObjectAnimator.RESTART
 
-    private lateinit var animatorSet: AnimatorSet
+    private var animatorSet: AnimatorSet? = null
 
     override fun setAnimation(animatorSet: AnimatorSet) {
         this.animatorSet = animatorSet
@@ -76,10 +76,12 @@ class FrogoAnimation : IFrogoAnimation {
 
     override fun setRepeatModeRestart() {
         usingRepeatMode = true
+        mRepeatMode = ObjectAnimator.RESTART
     }
 
     override fun start() {
-        animatorSet.apply {
+        val set = checkNotNull(animatorSet) { "Must call setAnimation() before start()" }
+        set.apply {
             duration = du
             interpolator = LinearInterpolator()
             childAnimations.forEach {

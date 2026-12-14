@@ -48,7 +48,7 @@ fun FrogoEmptyView(
     ) {
         Image(
             painter = painterResource(id = iconResId),
-            contentDescription = title,
+            contentDescription = null,
             modifier = Modifier.size(150.dp)
         )
 

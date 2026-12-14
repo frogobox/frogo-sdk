@@ -24,7 +24,7 @@ class ScaleModifier @JvmOverloads constructor(
         if (particle == null) return
         if (miliseconds < mStartTime) {
             particle.mScale = mInitialValue
-        } else if (miliseconds > mEndTime) {
+        } else if (miliseconds > mEndTime || mDuration <= 0L) {
             particle.mScale = mFinalValue
         } else {
             val interpolaterdValue =

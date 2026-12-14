@@ -50,7 +50,6 @@ class ParticleSystem private constructor(
     private val mInitializers: MutableList<ParticleInitializer>
     private var mAnimator: ValueAnimator? = null
     private var mTimer: Timer? = null
-    private val mTimerTask = ParticleTimerTask(this)
     private val mDpToPxScale: Float
     private val mParentLocation: IntArray
     private var mEmitterXMin = 0
@@ -109,7 +108,9 @@ class ParticleSystem private constructor(
             if (drawable is BitmapDrawable) {
                 bitmap = drawable.bitmap
             } else {
-                bitmap = createBitmap(drawable.intrinsicWidth, drawable.intrinsicHeight)
+                val width = drawable.intrinsicWidth.coerceAtLeast(1)
+                val height = drawable.intrinsicHeight.coerceAtLeast(1)
+                bitmap = createBitmap(width, height)
                 val canvas = Canvas(bitmap)
                 drawable.setBounds(0, 0, canvas.width, canvas.height)
                 drawable.draw(canvas)
@@ -489,20 +490,41 @@ class ParticleSystem private constructor(
         startEmitting(particlesPerSecond)
     }
 
+    private fun attachDrawingView(parent: ViewGroup): ParticleField {
+        val drawingView = ParticleField(parent.context)
+        drawingView.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {}
+            override fun onViewDetachedFromWindow(v: View) {
+                v.removeOnAttachStateChangeListener(this)
+                mTimer?.let {
+                    it.cancel()
+                    it.purge()
+                }
+                mTimer = null
+                mAnimator?.takeIf { it.isRunning }?.cancel()
+            }
+        })
+        mDrawingView = drawingView
+        parent.addView(drawingView)
+        drawingView.setParticles(mActiveParticles)
+        return drawingView
+    }
+
     private fun startEmitting(particlesPerSecond: Int) {
         mActivatedParticles = 0
         mParticlesPerMillisecond = particlesPerSecond / 1000f
         // Add a full size view to the parent view
         val parent = mParentView ?: return
-        val drawingView = ParticleField(parent.context)
-        mDrawingView = drawingView
-        parent.addView(drawingView)
+        attachDrawingView(parent)
         mEmittingTime = -1 // Meaning infinite
-        drawingView.setParticles(mActiveParticles)
         updateParticlesBeforeStartTime(particlesPerSecond)
+        mTimer?.let {
+            it.cancel()
+            it.purge()
+        }
         val timer = Timer()
         mTimer = timer
-        timer.schedule(mTimerTask, 0, TIMER_TASK_INTERVAL)
+        timer.schedule(ParticleTimerTask(this), 0, TIMER_TASK_INTERVAL)
     }
 
     fun emit(emitterX: Int, emitterY: Int, particlesPerSecond: Int, emittingTime: Int) {
@@ -523,10 +545,7 @@ class ParticleSystem private constructor(
         mParticlesPerMillisecond = particlesPerSecond / 1000f
         // Add a full size view to the parent view
         val parent = mParentView ?: return
-        val drawingView = ParticleField(parent.context)
-        mDrawingView = drawingView
-        parent.addView(drawingView)
-        drawingView.setParticles(mActiveParticles)
+        attachDrawingView(parent)
         updateParticlesBeforeStartTime(particlesPerSecond)
         mEmittingTime = emittingTime.toLong()
         startAnimator(LinearInterpolator(), emittingTime + mTimeToLive)
@@ -574,10 +593,7 @@ class ParticleSystem private constructor(
         }
         // Add a full size view to the parent view
         val parent = mParentView ?: return
-        val drawingView = ParticleField(parent.context)
-        mDrawingView = drawingView
-        parent.addView(drawingView)
-        drawingView.setParticles(mActiveParticles)
+        attachDrawingView(parent)
         // We start a property animator that will call us to do the update
         // Animate from 0 to timeToLiveMax
         startAnimator(interpolator, mTimeToLive)
@@ -612,10 +628,10 @@ class ParticleSystem private constructor(
         emitter.getLocationInWindow(location)
 
         // Check horizontal gravity and set range
-        if (hasGravity(gravity, Gravity.LEFT)) {
+        if (hasGravity(gravity, Gravity.START)) {
             mEmitterXMin = location[0] - mParentLocation[0]
             mEmitterXMax = mEmitterXMin
-        } else if (hasGravity(gravity, Gravity.RIGHT)) {
+        } else if (hasGravity(gravity, Gravity.END)) {
             mEmitterXMin = location[0] + emitter.width - mParentLocation[0]
             mEmitterXMax = mEmitterXMin
         } else if (hasGravity(gravity, Gravity.CENTER_HORIZONTAL)) {
@@ -649,6 +665,7 @@ class ParticleSystem private constructor(
     }
 
     private fun activateParticle(delay: Long) {
+        if (mParticles.isEmpty()) return
         val p = mParticles.removeAt(0)
         p.init()
         // Initialization goes before configuration, scale is required before can be configured properly
@@ -659,7 +676,9 @@ class ParticleSystem private constructor(
         val particleY = getFromRange(mEmitterYMin, mEmitterYMax)
         p.configure(mTimeToLive, particleX.toFloat(), particleY.toFloat())
         p.activate(delay, mModifiers)
-        mActiveParticles.add(p)
+        synchronized(mActiveParticles) {
+            mActiveParticles.add(p)
+        }
         mActivatedParticles++
     }
 
@@ -698,12 +717,16 @@ class ParticleSystem private constructor(
     }
 
     private fun cleanupAnimation() {
-        mDrawingView?.let { view ->
-            mParentView?.removeView(view)
-        }
+        val view = mDrawingView
         mDrawingView = null
+        view?.let {
+            mParentView?.removeView(it)
+        }
         mParentView?.postInvalidate()
-        mParticles.addAll(mActiveParticles)
+        synchronized(mActiveParticles) {
+            mParticles.addAll(mActiveParticles)
+            mActiveParticles.clear()
+        }
     }
 
     /**
@@ -724,6 +747,7 @@ class ParticleSystem private constructor(
         mTimer?.let {
             it.cancel()
             it.purge()
+            mTimer = null
             cleanupAnimation()
         }
     }

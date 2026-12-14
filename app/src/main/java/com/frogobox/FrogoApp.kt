@@ -30,14 +30,19 @@ class FrogoApp : Hilt_FrogoApp() {
     companion object {
 
         lateinit var instance: FrogoApplication
+            private set
 
-        fun getContext(): Context = instance.applicationContext
+        fun getContext(): Context? =
+            if (::instance.isInitialized) instance.applicationContext else null
 
         fun getCurrentLocale(): Locale? {
+            if (!::instance.isInitialized) return null
             return ConfigurationCompat.getLocales(instance.resources.configuration)[0]
         }
 
     }
+
+    override fun isDebugMode(): Boolean = BuildConfig.DEBUG
 
     override fun onCreateExt() {
         super.onCreateExt()
@@ -52,7 +57,7 @@ class FrogoApp : Hilt_FrogoApp() {
                 CHANNEL_NAME,
                 NotificationManager.IMPORTANCE_HIGH
             )
-            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+            getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
         }
     }
 

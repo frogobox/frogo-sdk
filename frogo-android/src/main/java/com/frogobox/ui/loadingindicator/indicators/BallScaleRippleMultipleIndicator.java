@@ -37,14 +37,14 @@ public class BallScaleRippleMultipleIndicator extends BallScaleMultipleIndicator
             scaleAnim.setStartDelay(delays[i]);
 
             ValueAnimator alphaAnim = ValueAnimator.ofInt(0, 255);
-            scaleAnim.setInterpolator(new LinearInterpolator());
+            alphaAnim.setInterpolator(new LinearInterpolator());
             alphaAnim.setDuration(1000);
             alphaAnim.setRepeatCount(-1);
             addUpdateListener(alphaAnim, animation -> {
                 alphaInts[index] = (int) animation.getAnimatedValue();
                 postInvalidate();
             });
-            scaleAnim.setStartDelay(delays[i]);
+            alphaAnim.setStartDelay(delays[i]);
 
             animators.add(scaleAnim);
             animators.add(alphaAnim);

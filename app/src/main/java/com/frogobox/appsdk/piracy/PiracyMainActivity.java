@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 
 import com.frogobox.BaseActivity;
+import com.frogobox.BuildConfig;
 import com.frogobox.R;
 import com.frogobox.databinding.ActivityPiracyBinding;
 import com.frogobox.sdk.piracychecker.PiracyChecker;
@@ -46,8 +47,10 @@ public class PiracyMainActivity extends BaseActivity<ActivityPiracyBinding> {
         });
 
         // Show APK signature
-        for (String signature : LibraryUtilsKt.getApkSignatures(PiracyMainActivity.this)) {
-            Log.e("Signature", signature);
+        if (BuildConfig.DEBUG) {
+            for (String signature : LibraryUtilsKt.getApkSignatures(PiracyMainActivity.this)) {
+                Log.e("Signature", signature);
+            }
         }
 
         getBinding().layoutContentMain.cvReadSignature.setOnClickListener(view -> readSignature());
@@ -76,7 +79,9 @@ public class PiracyMainActivity extends BaseActivity<ActivityPiracyBinding> {
     public void readSignature() {
         StringBuilder dialogMessage = new StringBuilder();
         for (String signature : LibraryUtilsKt.getApkSignatures(PiracyMainActivity.this)) {
-            Log.e("Signature", signature);
+            if (BuildConfig.DEBUG) {
+                Log.e("Signature", signature);
+            }
             dialogMessage.append("* ").append(signature).append("\n");
         }
         new AlertDialog.Builder(PiracyMainActivity.this)

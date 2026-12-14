@@ -5,3 +5,6 @@
 -keep public class com.frogobox.ui.loadingindicator.indicators.** extends com.frogobox.ui.loadingindicator.Indicator {
     public <init>();
 }
+
+# Preserve AIDL licensing service interfaces
+-keep interface com.android.vending.licensing.** { *; }

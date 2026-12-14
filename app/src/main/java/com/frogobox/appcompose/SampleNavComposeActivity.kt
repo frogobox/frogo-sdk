@@ -1,6 +1,5 @@
 package com.frogobox.appcompose
 
-import android.os.Bundle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -19,29 +18,27 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.frogobox.compose.view.FrogoComposeNavActivity
+import com.frogobox.composeui.theme.FrogoTheme
 
 class SampleNavComposeActivity : FrogoComposeNavActivity() {
 
-    override fun onCreateExt(savedInstanceState: Bundle?) {
-        super.onCreateExt(savedInstanceState)
-        // Additional configuration during onCreate if needed
-    }
-
     @Composable
     override fun SetupNavigation(navController: NavHostController) {
-        NavHost(navController = navController, startDestination = "first") {
-            composable("first") {
-                FirstScreen(
-                    onNavigateToSecond = { navController.navigate("second") },
-                    onShowBottomSheet = {
-                        SampleBottomSheetFragment().show(supportFragmentManager, "bottom_sheet")
-                    }
-                )
-            }
-            composable("second") {
-                SecondScreen(
-                    onBack = { navController.popBackStack() }
-                )
+        FrogoTheme {
+            NavHost(navController = navController, startDestination = "first") {
+                composable("first") {
+                    FirstScreen(
+                        onNavigateToSecond = { navController.navigate("second") },
+                        onShowBottomSheet = {
+                            SampleBottomSheetFragment().show(supportFragmentManager, "bottom_sheet")
+                        }
+                    )
+                }
+                composable("second") {
+                    SecondScreen(
+                        onBack = { navController.popBackStack() }
+                    )
+                }
             }
         }
     }

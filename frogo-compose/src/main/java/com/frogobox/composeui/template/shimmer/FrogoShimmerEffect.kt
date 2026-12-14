@@ -6,15 +6,14 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
 
 fun Modifier.frogoShimmerEffect(
     showShimmer: Boolean = true,
@@ -23,21 +22,17 @@ fun Modifier.frogoShimmerEffect(
 ): Modifier = composed {
     if (!showShimmer) return@composed this
 
-    val isDark = isSystemInDarkTheme()
-    val defaultBaseColor = if (isDark) {
-        MaterialTheme.colorScheme.surfaceVariant
-    } else {
-        Color.LightGray
-    }
+    val defaultBaseColor = MaterialTheme.colorScheme.surfaceVariant
+    val highlightColor = MaterialTheme.colorScheme.surfaceContainerHighest
 
     val shimmerColors = colors ?: listOf(
         defaultBaseColor.copy(alpha = 0.6f),
-        defaultBaseColor.copy(alpha = 0.2f),
+        highlightColor.copy(alpha = 0.3f),
         defaultBaseColor.copy(alpha = 0.6f),
     )
 
     val transition = rememberInfiniteTransition(label = "ShimmerTransition")
-    val translateAnimation = transition.animateFloat(
+    val translateAnimation by transition.animateFloat(
         initialValue = 0f,
         targetValue = targetValue,
         animationSpec = infiniteRepeatable(
@@ -47,13 +42,16 @@ fun Modifier.frogoShimmerEffect(
         label = "ShimmerTranslate"
     )
 
-    this.drawBehind {
-        val progress = translateAnimation.value
-        val brush = Brush.linearGradient(
-            colors = shimmerColors,
-            start = Offset.Zero,
-            end = Offset(x = progress, y = progress)
-        )
-        drawRect(brush = brush)
+    this.drawWithCache {
+        val bandWidth = (size.width * 0.6f).coerceAtLeast(1f)
+        onDrawBehind {
+            val offset = translateAnimation
+            val brush = Brush.linearGradient(
+                colors = shimmerColors,
+                start = Offset(x = offset - bandWidth, y = offset - bandWidth),
+                end = Offset(x = offset, y = offset)
+            )
+            drawRect(brush = brush)
+        }
     }
 }

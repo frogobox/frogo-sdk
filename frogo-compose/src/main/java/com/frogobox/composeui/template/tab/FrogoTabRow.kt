@@ -13,13 +13,16 @@ fun FrogoTabRow(
     onTabSelected: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    if (tabs.isEmpty()) return
+    val safeSelectedIndex = selectedTabIndex.coerceIn(0, tabs.lastIndex)
+
     PrimaryTabRow(
-        selectedTabIndex = selectedTabIndex,
+        selectedTabIndex = safeSelectedIndex,
         modifier = modifier
     ) {
         tabs.forEachIndexed { index, title ->
             Tab(
-                selected = selectedTabIndex == index,
+                selected = safeSelectedIndex == index,
                 onClick = { onTabSelected(index) },
                 text = { Text(text = title) }
             )

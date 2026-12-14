@@ -4,7 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
-import android.net.NetworkRequest
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -24,24 +24,52 @@ class FrogoNetworkConnectivityObserver(
 ) : FrogoConnectivityObserver {
 
     private val appContext: Context = context.applicationContext
-    private val connectivityManager: ConnectivityManager =
-        appContext.getSystemService(ConnectivityManager::class.java)
-            ?: (appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager)
+    private val connectivityManager: ConnectivityManager? =
+        ContextCompat.getSystemService(appContext, ConnectivityManager::class.java)
 
     override val isConnected: Boolean
         get() {
-            val network = connectivityManager.activeNetwork ?: return false
-            val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
+            val cm = connectivityManager ?: return false
+            val network = cm.activeNetwork ?: return false
+            val capabilities = cm.getNetworkCapabilities(network) ?: return false
             return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-                    capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
         }
 
     override fun observe(): Flow<FrogoConnectivityObserver.FrogoConnectivityStatus> {
         return callbackFlow {
+            val cm = connectivityManager
+            if (cm == null) {
+                trySend(FrogoConnectivityObserver.FrogoConnectivityStatus.Unavailable)
+                close()
+                return@callbackFlow
+            }
+
             val callback = object : ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: Network) {
                     super.onAvailable(network)
-                    trySend(FrogoConnectivityObserver.FrogoConnectivityStatus.Available)
+                    val caps = cm.getNetworkCapabilities(network)
+                    val validated = caps != null &&
+                        caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                        caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                    if (validated) {
+                        trySend(FrogoConnectivityObserver.FrogoConnectivityStatus.Available)
+                    }
+                }
+
+                override fun onCapabilitiesChanged(
+                    network: Network,
+                    networkCapabilities: NetworkCapabilities
+                ) {
+                    super.onCapabilitiesChanged(network, networkCapabilities)
+                    val validated =
+                        networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                            networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                    if (validated) {
+                        trySend(FrogoConnectivityObserver.FrogoConnectivityStatus.Available)
+                    } else {
+                        trySend(FrogoConnectivityObserver.FrogoConnectivityStatus.Lost)
+                    }
                 }
 
                 override fun onLosing(network: Network, maxMsToLive: Int) {
@@ -60,10 +88,6 @@ class FrogoNetworkConnectivityObserver(
                 }
             }
 
-            val request = NetworkRequest.Builder()
-                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-                .build()
-
             // Initial status emission
             if (isConnected) {
                 trySend(FrogoConnectivityObserver.FrogoConnectivityStatus.Available)
@@ -72,7 +96,7 @@ class FrogoNetworkConnectivityObserver(
             }
 
             try {
-                connectivityManager.registerNetworkCallback(request, callback)
+                cm.registerDefaultNetworkCallback(callback)
             } catch (e: Exception) {
                 close(e)
                 return@callbackFlow
@@ -80,7 +104,7 @@ class FrogoNetworkConnectivityObserver(
 
             awaitClose {
                 try {
-                    connectivityManager.unregisterNetworkCallback(callback)
+                    cm.unregisterNetworkCallback(callback)
                 } catch (_: Exception) {
                 }
             }

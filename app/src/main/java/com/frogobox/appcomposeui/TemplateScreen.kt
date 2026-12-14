@@ -1,7 +1,6 @@
 package com.frogobox.appcomposeui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -194,10 +193,10 @@ fun TemplateScreen() {
                 FrogoCenterTopAppBar(
                     title = "Title Center",
                     navigationIcon = {
-                        IconButton(onClick = {}) { Icon(Icons.Default.Menu, null) }
+                        IconButton(onClick = {}) { Icon(Icons.Default.Menu, contentDescription = "Menu") }
                     },
                     actions = {
-                        IconButton(onClick = {}) { Icon(Icons.Default.Share, null) }
+                        IconButton(onClick = {}) { Icon(Icons.Default.Share, contentDescription = "Share") }
                     }
                 )
             }
@@ -210,10 +209,10 @@ fun TemplateScreen() {
                 FrogoLargeTopAppBar(
                     title = "Large Title",
                     navigationIcon = {
-                        IconButton(onClick = {}) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) }
+                        IconButton(onClick = {}) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
                     },
                     actions = {
-                        IconButton(onClick = {}) { Icon(Icons.Default.MoreVert, null) }
+                        IconButton(onClick = {}) { Icon(Icons.Default.MoreVert, contentDescription = "More options") }
                     }
                 )
             }
@@ -303,7 +302,7 @@ fun TemplateScreen() {
             items = sampleItems
         ) { index, item ->
             ListItem(
-                modifier = Modifier.clickable {
+                onClick = {
                     sheetResultText = "Selected list item: $item"
                     showListSheet = false
                 }

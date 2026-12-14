@@ -137,6 +137,7 @@ public class FrogoLoadingIndicatorView extends View {
         this.mIndicatorColor = color;
         if (mIndicator != null) {
             mIndicator.setColor(color);
+            invalidate();
         }
     }
 
@@ -264,12 +265,7 @@ public class FrogoLoadingIndicatorView extends View {
     @Override
     public void invalidateDrawable(Drawable dr) {
         if (verifyDrawable(dr)) {
-            final Rect dirty = dr.getBounds();
-            final int scrollX = getScrollX() + getPaddingLeft();
-            final int scrollY = getScrollY() + getPaddingTop();
-
-            invalidate(dirty.left + scrollX, dirty.top + scrollY,
-                    dirty.right + scrollX, dirty.bottom + scrollY);
+            invalidate();
         } else {
             super.invalidateDrawable(dr);
         }
@@ -285,6 +281,9 @@ public class FrogoLoadingIndicatorView extends View {
         // Subtract out padding for the purposes of the calculations below.
         w -= getPaddingRight() + getPaddingLeft();
         h -= getPaddingTop() + getPaddingBottom();
+        if (w <= 0 || h <= 0) {
+            return;
+        }
 
         int right = w;
         int bottom = h;
@@ -296,19 +295,21 @@ public class FrogoLoadingIndicatorView extends View {
             // get very confused otherwise.
             final int intrinsicWidth = mIndicator.getIntrinsicWidth();
             final int intrinsicHeight = mIndicator.getIntrinsicHeight();
-            final float intrinsicAspect = (float) intrinsicWidth / intrinsicHeight;
-            final float boundAspect = (float) w / h;
-            if (intrinsicAspect != boundAspect) {
-                if (boundAspect > intrinsicAspect) {
-                    // New width is larger. Make it smaller to match height.
-                    final int width = (int) (h * intrinsicAspect);
-                    left = (w - width) / 2;
-                    right = left + width;
-                } else {
-                    // New height is larger. Make it smaller to match width.
-                    final int height = (int) (w * (1 / intrinsicAspect));
-                    top = (h - height) / 2;
-                    bottom = top + height;
+            if (intrinsicWidth > 0 && intrinsicHeight > 0) {
+                final float intrinsicAspect = (float) intrinsicWidth / intrinsicHeight;
+                final float boundAspect = (float) w / h;
+                if (intrinsicAspect != boundAspect) {
+                    if (boundAspect > intrinsicAspect) {
+                        // New width is larger. Make it smaller to match height.
+                        final int width = (int) (h * intrinsicAspect);
+                        left = (w - width) / 2;
+                        right = left + width;
+                    } else {
+                        // New height is larger. Make it smaller to match width.
+                        final int height = (int) (w * (1 / intrinsicAspect));
+                        top = (h - height) / 2;
+                        bottom = top + height;
+                    }
                 }
             }
             mIndicator.setBounds(left, top, right, bottom);
@@ -387,7 +388,6 @@ public class FrogoLoadingIndicatorView extends View {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         startAnimation();
-        removeCallbacks();
     }
 
     @Override

@@ -1,5 +1,3 @@
-@file:Suppress("unused")
-
 package com.frogobox.sdk.piracychecker
 
 import android.content.Context

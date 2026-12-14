@@ -112,8 +112,9 @@ fun BasicListsShowcase() {
                 .fillMaxWidth()
                 .height(60.dp),
             contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) { index, item ->
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            key = { it }
+        ) { _, item ->
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
             ) {
@@ -141,7 +142,8 @@ fun BasicListsShowcase() {
         FrogoLazyColumn(
             data = items,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 16.dp)
+            contentPadding = PaddingValues(bottom = 16.dp),
+            key = { it }
         ) { index, item ->
             FrogoListItem(
                 headlineText = item,
@@ -268,8 +270,9 @@ fun ImageLoadersShowcase() {
         FrogoCoilLazyColumn(
             data = items,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 16.dp)
-        ) { index, item ->
+            contentPadding = PaddingValues(bottom = 16.dp),
+            key = { it }
+        ) { _, item ->
             FrogoCoilListItem(
                 imageUrl = imageUrl,
                 headlineText = item,

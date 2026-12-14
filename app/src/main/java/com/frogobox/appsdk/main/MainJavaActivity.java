@@ -10,8 +10,6 @@ import com.frogobox.databinding.ActivityMainJavaBinding;
 
 public class MainJavaActivity extends BaseActivity<ActivityMainJavaBinding> {
 
-    private final boolean isEmpty = false;
-
     @NonNull
     @Override
     public ActivityMainJavaBinding setupViewBinding() {

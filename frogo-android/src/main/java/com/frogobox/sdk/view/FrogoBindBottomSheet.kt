@@ -28,7 +28,10 @@ abstract class FrogoBindBottomSheet<VB : ViewBinding> : FrogoBottomSheet() {
 
     private var _binding: VB? = null
 
-    protected val binding: VB get() = _binding!!
+    protected val binding: VB
+        get() = checkNotNull(_binding) {
+            "Binding is only valid between onCreateView and onDestroyView."
+        }
 
     abstract fun setupViewBinding(inflater: LayoutInflater, container: ViewGroup?): VB
 

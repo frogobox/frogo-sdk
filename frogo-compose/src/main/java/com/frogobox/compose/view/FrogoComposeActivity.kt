@@ -2,7 +2,6 @@ package com.frogobox.compose.view
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResult
@@ -25,9 +24,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import java.util.Calendar
 
 abstract class FrogoComposeActivity : AppCompatActivity() {
@@ -57,13 +53,12 @@ abstract class FrogoComposeActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setupEnableEdgeToEdge()
-        setupSetOnApplyWindowInsetsListener()
-        setupDoOnBackPressedExt()
         setupDelegates()
         setupPiracyMode()
         setupMonetized()
         setupViewModel()
         onCreateExt(savedInstanceState)
+        setupDoOnBackPressedExt()
         setContent {
             SetupCompose()
         }
@@ -91,14 +86,10 @@ abstract class FrogoComposeActivity : AppCompatActivity() {
 
     /** Setup back press listener using AndroidX onBackPressedDispatcher if enabled */
     open fun setupDoOnBackPressedExt() {
-        if (isBackPressFinishEnabled) {
-            onBackPressedDispatcher.addCallback(
-                this,
-                object : OnBackPressedCallback(true) {
-                    override fun handleOnBackPressed() = doOnBackPressedExt()
-                }
-            )
-        }
+        registerBackPressFinishExt(
+            isEnabled = { isBackPressFinishEnabled },
+            onBackPressed = ::doOnBackPressedExt
+        )
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -112,7 +103,6 @@ abstract class FrogoComposeActivity : AppCompatActivity() {
     // Setup Hooks
     // ---------------------------------------------------------------------------------------------
     open fun setupDebugMode(): Boolean = true
-    open fun setupSetOnApplyWindowInsetsListener() {}
     open fun setupPiracyMode() {}
     open fun setupDelegates() {}
     open fun setupViewModel() {}
@@ -132,21 +122,12 @@ abstract class FrogoComposeActivity : AppCompatActivity() {
     // ---------------------------------------------------------------------------------------------
     /** Force fullscreen mode */
     open fun setupFullScreen() {
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            systemBarsBehavior =
-                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            hide(WindowInsetsCompat.Type.systemBars())
-        }
+        applyFullScreenSystemUi()
     }
 
     /** Hide system bars (immersive mode) */
     open fun setupHideSystemUI() {
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowInsetsControllerCompat(window, window.decorView).apply {
-            hide(WindowInsetsCompat.Type.systemBars())
-            systemBarsBehavior =
-                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
+        applyHideSystemUi()
     }
 
     // ---------------------------------------------------------------------------------------------

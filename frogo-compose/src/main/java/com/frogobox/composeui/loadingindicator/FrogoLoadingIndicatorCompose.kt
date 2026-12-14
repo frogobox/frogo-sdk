@@ -11,7 +11,10 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.progressSemantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -41,20 +44,24 @@ fun FrogoLoadingIndicatorCompose(
     color: Color = MaterialTheme.colorScheme.primary,
     size: Dp = 48.dp
 ) {
-    Box(modifier = modifier.size(size)) {
+    Box(modifier = modifier.size(size).progressSemantics()) {
+        val childModifier = Modifier.fillMaxSize()
         when (indicatorName) {
-            "BallPulseIndicator", "BallPulse" -> BallPulseIndicatorCompose(color)
-            "BallClipRotateIndicator", "BallClipRotate" -> BallClipRotateIndicatorCompose(color)
-            "BallScaleIndicator", "BallScale" -> BallScaleIndicatorCompose(color)
-            "LineScaleIndicator", "LineScale" -> LineScaleIndicatorCompose(color)
-            "PacmanIndicator", "Pacman" -> PacmanIndicatorCompose(color)
-            else -> BallPulseIndicatorCompose(color) // Default fallback
+            "BallPulseIndicator", "BallPulse" -> BallPulseIndicatorCompose(color, childModifier)
+            "BallClipRotateIndicator", "BallClipRotate" -> BallClipRotateIndicatorCompose(color, childModifier)
+            "BallScaleIndicator", "BallScale" -> BallScaleIndicatorCompose(color, childModifier)
+            "LineScaleIndicator", "LineScale" -> LineScaleIndicatorCompose(color, childModifier)
+            "PacmanIndicator", "Pacman" -> PacmanIndicatorCompose(color, childModifier)
+            else -> BallPulseIndicatorCompose(color, childModifier) // Default fallback
         }
     }
 }
 
 @Composable
-fun BallPulseIndicatorCompose(color: Color) {
+fun BallPulseIndicatorCompose(
+    color: Color,
+    modifier: Modifier = Modifier
+) {
     val transition = rememberInfiniteTransition(label = "BallPulse")
     
     val scale1 by transition.animateFloat(
@@ -82,34 +89,39 @@ fun BallPulseIndicatorCompose(color: Color) {
         ), label = "s3"
     )
 
-    Canvas(modifier = Modifier.size(48.dp)) {
+    Canvas(modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).then(modifier)) {
         val spacing = 4.dp.toPx()
-        val radius = (size.minDimension - spacing * 2) / 6
-        val centerY = size.height / 2
+        val radius = ((size.minDimension - spacing * 2) / 6f).coerceAtLeast(1f)
+        val totalWidth = radius * 6f + spacing * 2f
+        val startX = (size.width - totalWidth) / 2f
+        val centerY = size.height / 2f
 
         // Left circle
         drawCircle(
             color = color,
             radius = radius * scale1,
-            center = Offset(radius + spacing, centerY)
+            center = Offset(startX + radius, centerY)
         )
         // Middle circle
         drawCircle(
             color = color,
             radius = radius * scale2,
-            center = Offset(radius * 3 + spacing * 2, centerY)
+            center = Offset(startX + radius * 3f + spacing, centerY)
         )
         // Right circle
         drawCircle(
             color = color,
             radius = radius * scale3,
-            center = Offset(radius * 5 + spacing * 3, centerY)
+            center = Offset(startX + radius * 5f + spacing * 2f, centerY)
         )
     }
 }
 
 @Composable
-fun BallClipRotateIndicatorCompose(color: Color) {
+fun BallClipRotateIndicatorCompose(
+    color: Color,
+    modifier: Modifier = Modifier
+) {
     val transition = rememberInfiniteTransition(label = "BallClipRotate")
     
     val rotation by transition.animateFloat(
@@ -128,9 +140,10 @@ fun BallClipRotateIndicatorCompose(color: Color) {
         ), label = "scale"
     )
 
-    Canvas(modifier = Modifier.size(48.dp)) {
-        val radius = size.minDimension / 2
+    Canvas(modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).then(modifier)) {
         val strokeWidth = 3.dp.toPx()
+        val inset = strokeWidth / 2f
+        val arcSize = (size.minDimension - strokeWidth).coerceAtLeast(1f)
 
         rotate(degrees = rotation) {
             scale(scale = scaleVal) {
@@ -139,8 +152,8 @@ fun BallClipRotateIndicatorCompose(color: Color) {
                     startAngle = -45f,
                     sweepAngle = 270f,
                     useCenter = false,
-                    topLeft = Offset(strokeWidth, strokeWidth),
-                    size = Size((radius * 2) - strokeWidth * 2, (radius * 2) - strokeWidth * 2),
+                    topLeft = Offset(inset, inset),
+                    size = Size(arcSize, arcSize),
                     style = Stroke(width = strokeWidth)
                 )
             }
@@ -149,7 +162,10 @@ fun BallClipRotateIndicatorCompose(color: Color) {
 }
 
 @Composable
-fun BallScaleIndicatorCompose(color: Color) {
+fun BallScaleIndicatorCompose(
+    color: Color,
+    modifier: Modifier = Modifier
+) {
     val transition = rememberInfiniteTransition(label = "BallScale")
     
     val scale by transition.animateFloat(
@@ -168,7 +184,7 @@ fun BallScaleIndicatorCompose(color: Color) {
         ), label = "alpha"
     )
 
-    Canvas(modifier = Modifier.size(48.dp)) {
+    Canvas(modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).then(modifier)) {
         drawCircle(
             color = color.copy(alpha = alpha),
             radius = (size.minDimension / 2) * scale,
@@ -178,7 +194,10 @@ fun BallScaleIndicatorCompose(color: Color) {
 }
 
 @Composable
-fun LineScaleIndicatorCompose(color: Color) {
+fun LineScaleIndicatorCompose(
+    color: Color,
+    modifier: Modifier = Modifier
+) {
     val transition = rememberInfiniteTransition(label = "LineScale")
     
     val scaleYList = List(5) { i ->
@@ -192,7 +211,7 @@ fun LineScaleIndicatorCompose(color: Color) {
         )
     }
 
-    Canvas(modifier = Modifier.size(48.dp)) {
+    Canvas(modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).then(modifier)) {
         val width = size.width
         val height = size.height
         val lineSpacing = 3.dp.toPx()
@@ -215,7 +234,10 @@ fun LineScaleIndicatorCompose(color: Color) {
 }
 
 @Composable
-fun PacmanIndicatorCompose(color: Color) {
+fun PacmanIndicatorCompose(
+    color: Color,
+    modifier: Modifier = Modifier
+) {
     val transition = rememberInfiniteTransition(label = "Pacman")
     
     val mouthAngle by transition.animateFloat(
@@ -234,18 +256,20 @@ fun PacmanIndicatorCompose(color: Color) {
         ), label = "dot"
     )
 
-    Canvas(modifier = Modifier.size(48.dp)) {
-        val radius = size.minDimension / 2
-        val centerY = size.height / 2
-        
-        // Draw Pacman
+    Canvas(modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).then(modifier)) {
+        val radius = size.minDimension / 2f
+        val centerY = size.height / 2f
+        val pacmanSize = radius * 1.5f
+        val topY = (size.height - pacmanSize) / 2f
+
+        // Draw Pacman vertically centered
         drawArc(
             color = color,
             startAngle = mouthAngle,
             sweepAngle = 360f - 2 * mouthAngle,
             useCenter = true,
-            topLeft = Offset(0f, 0f),
-            size = Size(radius * 1.5f, radius * 1.5f)
+            topLeft = Offset(0f, topY),
+            size = Size(pacmanSize, pacmanSize)
         )
 
         // Draw dot moving towards Pacman's mouth

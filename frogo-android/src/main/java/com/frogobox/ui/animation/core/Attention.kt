@@ -66,10 +66,22 @@ object Attention : IAttention {
     }
 
     override fun Shake(view: View): AnimatorSet {
-        val object1 = ObjectAnimator.ofFloat(view, "scaleX", 1f, 1.25f, 0.75f, 1.15f, 1f)
-        val object2 = ObjectAnimator.ofFloat(view, "scaleY", 1f, 0.75f, 1.25f, 0.85f, 1f)
+        val object1 = ObjectAnimator.ofFloat(
+            view,
+            "translationX",
+            0f,
+            25f,
+            -25f,
+            25f,
+            -25f,
+            15f,
+            -15f,
+            6f,
+            -6f,
+            0f
+        )
         return AnimatorSet().apply {
-            playTogether(object1, object2)
+            playTogether(object1)
         }
     }
 

@@ -19,6 +19,11 @@ import com.frogobox.sdk.util.AppExecutors
  */
 
 open class FrogoLocalDataSource(
-    private val appExecutors: AppExecutors = AppExecutors(),
     private val preferences: PreferenceDelegates
-) : CoreDataSource(), PreferenceDelegates by preferences
+) : CoreDataSource(), PreferenceDelegates by preferences {
+
+    constructor(
+        appExecutors: AppExecutors,
+        preferences: PreferenceDelegates
+    ) : this(preferences)
+}

@@ -76,8 +76,10 @@ public class AESObfuscator implements Obfuscator {
             return null;
         }
         try {
-            // Header is appended as an integrity check
-            return Base64.encode(mEncryptor.doFinal((header + key + original).getBytes(UTF8)));
+            synchronized (mEncryptor) {
+                // Header is appended as an integrity check
+                return Base64.encode(mEncryptor.doFinal((header + key + original).getBytes(UTF8)));
+            }
         } catch (UnsupportedEncodingException | GeneralSecurityException e) {
             throw new RuntimeException("Invalid environment", e);
         }
@@ -88,7 +90,11 @@ public class AESObfuscator implements Obfuscator {
             return null;
         }
         try {
-            String result = new String(mDecryptor.doFinal(Base64.decode(obfuscated)), UTF8);
+            byte[] decoded = Base64.decode(obfuscated);
+            String result;
+            synchronized (mDecryptor) {
+                result = new String(mDecryptor.doFinal(decoded), UTF8);
+            }
             // Check for presence of header. This serves as a final integrity check, for cases
             // where the block size is correct during decryption.
             int headerIndex = result.indexOf(header + key);

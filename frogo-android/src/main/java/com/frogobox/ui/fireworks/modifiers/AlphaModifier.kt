@@ -24,7 +24,7 @@ class AlphaModifier @JvmOverloads constructor(
         if (particle == null) return
         if (miliseconds < mStartTime) {
             particle.mAlpha = mInitialValue
-        } else if (miliseconds > mEndTime) {
+        } else if (miliseconds > mEndTime || mDuration <= 0f) {
             particle.mAlpha = mFinalValue
         } else {
             val interpolaterdValue = mInterpolator.getInterpolation((miliseconds - mStartTime) * 1f / mDuration)

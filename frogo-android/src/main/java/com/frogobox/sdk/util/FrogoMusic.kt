@@ -21,7 +21,7 @@ class FrogoMusic(
 ) : IFrogoMusic {
 
     private val appContext: Context = context.applicationContext
-    private var musicPlayer: MediaPlayer? = MediaPlayer.create(appContext, musicFile)
+    private var musicPlayer: MediaPlayer? = null
 
     private fun ensurePlayer(): MediaPlayer {
         if (musicPlayer == null) {
@@ -71,6 +71,10 @@ class FrogoMusic(
         } catch (e: Exception) {
             com.frogobox.sdk.log.FLog.e("FrogoMusic: error pausing player - ${e.message.orEmpty()}")
         }
+    }
+
+    override fun release() {
+        stopMusic()
     }
 
 }

@@ -39,10 +39,12 @@ import java.security.SecureRandom;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.X509EncodedKeySpec;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Queue;
 import java.util.Set;
 
@@ -230,18 +232,11 @@ public class LibraryChecker implements ServiceConnection {
     }
 
     public synchronized void finishAllChecks() {
-        for (LibraryValidator validator : mChecksInProgress) {
-            try {
-                finishCheck(validator);
-            } catch (Exception ignored) {
-            }
+        List<LibraryValidator> inProgressSnapshot = new ArrayList<>(mChecksInProgress);
+        for (LibraryValidator validator : inProgressSnapshot) {
+            finishCheck(validator);
         }
-        for (LibraryValidator validator : mPendingChecks) {
-            try {
-                mPendingChecks.remove(validator);
-            } catch (Exception ignored) {
-            }
-        }
+        mPendingChecks.clear();
     }
 
     private synchronized void finishCheck(LibraryValidator validator) {

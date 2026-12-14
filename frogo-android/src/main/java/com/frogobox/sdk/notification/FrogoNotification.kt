@@ -166,63 +166,77 @@ class FrogoNotification {
         }
 
         override fun setupActionRemoteInput(listener: FrogoNotifActionRemoteInputListener): Inject {
-            remoteInput = RemoteInput.Builder(listener.setRemoteInputResultKey())
-                .setLabel(listener.setRemoteInputLabel())
+            val resultKey = listener.setRemoteInputResultKey()
+            val label = listener.setRemoteInputLabel()
+            val actionIcon = listener.setActionIcon()
+            val actionTitle = listener.setActionTitle()
+            val actionIntent = listener.setActionIntent()
+            val allowGeneratedReplies = listener.setAllowGeneratedReplies()
+
+            remoteInput = RemoteInput.Builder(resultKey)
+                .setLabel(label)
                 .build()
 
             notificationAction = NotificationCompat.Action.Builder(
-                listener.setActionIcon(),
-                listener.setActionTitle(),
-                listener.setActionIntent()
+                actionIcon,
+                actionTitle,
+                actionIntent
             )
                 .addRemoteInput(remoteInput)
-                .setAllowGeneratedReplies(listener.setAllowGeneratedReplies())
+                .setAllowGeneratedReplies(allowGeneratedReplies)
                 .build()
 
             Log.d(TAG, "Setup Action Remote Input")
-            Log.d(TAG, "RemoteInput (Key) : ${listener.setRemoteInputResultKey()}")
-            Log.d(TAG, "RemoteInput (Label) : ${listener.setRemoteInputLabel()}")
-            Log.d(TAG, "Action (Icon) : ${listener.setActionIcon()}")
-            Log.d(TAG, "Action (Title) : ${listener.setActionTitle()}")
-            Log.d(TAG, "Action (Intent) : ${listener.setActionIntent()}")
-            Log.d(TAG, "Action (Generate Replies) : ${listener.setAllowGeneratedReplies()}")
+            Log.d(TAG, "RemoteInput (Key) : $resultKey")
+            Log.d(TAG, "RemoteInput (Label) : $label")
+            Log.d(TAG, "Action (Icon) : $actionIcon")
+            Log.d(TAG, "Action (Title) : $actionTitle")
+            Log.d(TAG, "Action (Intent) : $actionIntent")
+            Log.d(TAG, "Action (Generate Replies) : $allowGeneratedReplies")
             return this
         }
 
         override fun setupInboxStyle(listener: FrogoNotifInboxStyleListener): Inject {
+            val line1 = listener.addLine1()
+            val line2 = listener.addLine2()
+            val bigTitle = listener.setBigContentTitle()
+            val summaryText = listener.setSummaryText()
+
             inboxStyle = NotificationCompat.InboxStyle()
-                .addLine(listener.addLine1())
-                .addLine(listener.addLine2())
-                .setBigContentTitle(listener.setBigContentTitle())
-                .setSummaryText(listener.setSummaryText())
+                .addLine(line1)
+                .addLine(line2)
+                .setBigContentTitle(bigTitle)
+                .setSummaryText(summaryText)
 
             Log.d(TAG, "Using Inbox Style")
-            Log.d(TAG, "Inbox Style (Add Line) : ${listener.addLine1()}")
-            Log.d(TAG, "Inbox Style (Add Line) : ${listener.addLine2()}")
-            Log.d(TAG, "Inbox Style (Big Content Title) : ${listener.setBigContentTitle()}")
-            Log.d(TAG, "Inbox Style (Summary Text) : ${listener.setSummaryText()}")
+            Log.d(TAG, "Inbox Style (Add Line) : $line1")
+            Log.d(TAG, "Inbox Style (Add Line) : $line2")
+            Log.d(TAG, "Inbox Style (Big Content Title) : $bigTitle")
+            Log.d(TAG, "Inbox Style (Summary Text) : $summaryText")
             return this
         }
 
         override fun setCustomContentView(listener: FrogoNotifCustomContentViewListener): Inject {
             isCustomContentView = true
-            collapsedView = RemoteViews(context.packageName, listener.setupCustomView())
+            val customViewLayout = listener.setupCustomView()
+            collapsedView = RemoteViews(context.packageName, customViewLayout)
             collapsedView?.let { listener.setupComponent(context, it) }
 
             Log.d(TAG, "Using Custom Content View")
             Log.d(TAG, "Custom Content View : $isCustomContentView")
-            Log.d(TAG, "Layout Custom Content View : ${listener.setupCustomView()}")
+            Log.d(TAG, "Layout Custom Content View : $customViewLayout")
             return this
         }
 
         override fun setCustomBigContentView(listener: FrogoNotifCustomContentViewListener): Inject {
             isBigCustomContentView = true
-            expandedView = RemoteViews(context.packageName, listener.setupCustomView())
+            val customViewLayout = listener.setupCustomView()
+            expandedView = RemoteViews(context.packageName, customViewLayout)
             expandedView?.let { listener.setupComponent(context, it) }
 
             Log.d(TAG, "Using Big Custom Content View")
             Log.d(TAG, "Big Custom Content View : $isBigCustomContentView")
-            Log.d(TAG, "Layout Big Custom Content View : ${listener.setupCustomView()}")
+            Log.d(TAG, "Layout Big Custom Content View : $customViewLayout")
             return this
         }
 
@@ -264,7 +278,7 @@ class FrogoNotification {
                 )
             }
 
-            if (!isCustomContentView && !isBigCustomContentView) {
+            if (!isCustomContentView) {
                 if (contentTitle != null) {
                     notificationBuilder.setContentTitle(contentTitle)
                 }
@@ -330,10 +344,16 @@ class FrogoNotification {
 
                 /* Create or update */
 
+                val importance = if (isPriorityHigh) {
+                    NotificationManager.IMPORTANCE_HIGH
+                } else {
+                    NotificationManager.IMPORTANCE_DEFAULT
+                }
+
                 val channel = NotificationChannel(
                     channelID,
                     channelName,
-                    NotificationManager.IMPORTANCE_HIGH
+                    importance
                 )
                 channel.description = channelName
 

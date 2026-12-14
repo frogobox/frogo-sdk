@@ -25,7 +25,7 @@ fun <T> FrogoLazyVerticalGrid(
         emptyContent()
     } else {
         LazyVerticalGrid(
-            columns = GridCells.Fixed(spanCount),
+            columns = GridCells.Fixed(spanCount.coerceAtLeast(1)),
             modifier = modifier,
             contentPadding = contentPadding,
             verticalArrangement = verticalArrangement,

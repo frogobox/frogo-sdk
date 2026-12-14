@@ -96,7 +96,7 @@ object Zoom : IZoom {
 
     override fun InUp(view: View): AnimatorSet {
 
-        val parent = view.parent as ViewGroup
+        val parent = view.parent as? ViewGroup ?: return AnimatorSet()
         val distance = (parent.height - view.top).toFloat()
 
         val object1 = ObjectAnimator.ofFloat(view, "alpha", 0f, 1f, 1f)
@@ -127,7 +127,7 @@ object Zoom : IZoom {
 
     override fun OutDown(view: View): AnimatorSet {
 
-        val parent = view.parent as ViewGroup
+        val parent = view.parent as? ViewGroup ?: return AnimatorSet()
         val distance = (parent.height - view.top).toFloat()
 
         val object1 = ObjectAnimator.ofFloat(view, "alpha", 1f, 1f, 0f)
@@ -159,8 +159,8 @@ object Zoom : IZoom {
 
     override fun OutRight(view: View): AnimatorSet {
 
-        val parent = view.parent as ViewGroup
-        val distance = (parent.width - parent.left).toFloat()
+        val parent = view.parent as? ViewGroup ?: return AnimatorSet()
+        val distance = (parent.width - view.left).toFloat()
 
         val object1 = ObjectAnimator.ofFloat(view, "alpha", 1f, 1f, 0f)
         val object2 = ObjectAnimator.ofFloat(view, "scaleX", 1f, 0.475f, 0.1f)

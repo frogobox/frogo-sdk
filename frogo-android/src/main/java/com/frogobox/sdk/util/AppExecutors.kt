@@ -3,6 +3,7 @@ package com.frogobox.sdk.util
 import android.os.Handler
 import android.os.Looper
 import java.util.concurrent.Executor
+import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /**
@@ -32,6 +33,12 @@ class AppExecutors constructor(
 
     companion object {
         val TAG: String = AppExecutors::class.java.simpleName
+    }
+
+    fun shutdown() {
+        (diskIO as? ExecutorService)?.shutdown()
+        (diskIO as? DiskIOThreadExecutor)?.shutdown()
+        (networkIO as? ExecutorService)?.shutdown()
     }
 
     private class MainThreadExecutor : Executor {

@@ -1,9 +1,15 @@
 package com.frogobox.composeui.ext
 
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import com.frogobox.composeui.animation.FrogoAnimationComposeType
 import com.frogobox.composeui.animation.frogoAnimationCompose
 import com.frogobox.composeui.fireworks.FrogoFireworksStateCompose
@@ -31,11 +37,16 @@ fun Modifier.frogoClickWithFireworksCompose(
     colors: List<Color> = listOf(Color.Red, Color.Yellow, Color.Green, Color.Blue, Color.Magenta, Color.Cyan),
     count: Int = 40,
     onClick: () -> Unit
-): Modifier = this.pointerInput(state, colors, count) {
-    detectTapGestures(
-        onTap = { offset ->
-            state.explode(offset.x, offset.y, colors, count)
-            onClick()
+): Modifier = composed {
+    val currentOnClick by rememberUpdatedState(onClick)
+    this
+        .semantics { role = Role.Button }
+        .pointerInput(state, colors, count) {
+            detectTapGestures(
+                onTap = { offset ->
+                    state.explode(offset.x, offset.y, colors, count)
+                    currentOnClick()
+                }
+            )
         }
-    )
 }

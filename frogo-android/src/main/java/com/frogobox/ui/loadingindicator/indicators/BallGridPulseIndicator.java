@@ -67,10 +67,13 @@ public class BallGridPulseIndicator extends Indicator {
 
         for (int i = 0; i < 9; i++) {
             final int index = i;
+            int delay = delays[i];
+            long startDelay = delay >= 0 ? delay : Math.max(0, durations[i] + delay);
+
             ValueAnimator scaleAnim = ValueAnimator.ofFloat(1, 0.5f, 1);
             scaleAnim.setDuration(durations[i]);
             scaleAnim.setRepeatCount(-1);
-            scaleAnim.setStartDelay(delays[i]);
+            scaleAnim.setStartDelay(startDelay);
             addUpdateListener(scaleAnim, animation -> {
                 scaleFloats[index] = (float) animation.getAnimatedValue();
                 postInvalidate();
@@ -79,7 +82,7 @@ public class BallGridPulseIndicator extends Indicator {
             ValueAnimator alphaAnim = ValueAnimator.ofInt(255, 210, 122, 255);
             alphaAnim.setDuration(durations[i]);
             alphaAnim.setRepeatCount(-1);
-            alphaAnim.setStartDelay(delays[i]);
+            alphaAnim.setStartDelay(startDelay);
             addUpdateListener(alphaAnim, animation -> {
                 alphas[index] = (int) animation.getAnimatedValue();
                 postInvalidate();

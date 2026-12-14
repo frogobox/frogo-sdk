@@ -24,4 +24,8 @@ class DiskIOThreadExecutor : Executor {
         diskIO.execute(command)
     }
 
+    fun shutdown() {
+        diskIO.shutdown()
+    }
+
 }

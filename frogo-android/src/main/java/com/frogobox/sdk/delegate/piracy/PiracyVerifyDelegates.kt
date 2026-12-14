@@ -22,9 +22,21 @@ interface PiracyVerifyDelegates {
 
     fun verifySignature(callback: PiracyCallback? = null)
 
+    fun verifySignature(signingCertificates: List<String>, callback: PiracyCallback? = null) {
+        verifySignature(callback)
+    }
+
     fun verifyInstallerId(callback: PiracyCallback? = null)
 
     fun verifyUnauthorizedApps(callback: PiracyCallback? = null)
+
+    fun verifyUnauthorizedApps(
+        preferencesName: String,
+        preferenceName: String,
+        callback: PiracyCallback? = null
+    ) {
+        verifyUnauthorizedApps(callback)
+    }
 
     fun verifyStores(callback: PiracyCallback? = null)
 

@@ -38,6 +38,7 @@ val FrogoDarkColorScheme: ColorScheme = darkColorScheme(
     onBackground = Color.White,
     onSurface = Color.White,
     error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD6)
 )
@@ -67,6 +68,7 @@ val FrogoLightColorScheme: ColorScheme = lightColorScheme(
     onBackground = Color(0xFF1C1B1F),
     onSurface = Color(0xFF1C1B1F),
     error = Color(0xFFBA1A1A),
+    onError = Color.White,
     errorContainer = Color(0xFFFFDAD6),
     onErrorContainer = Color(0xFF410002)
 )

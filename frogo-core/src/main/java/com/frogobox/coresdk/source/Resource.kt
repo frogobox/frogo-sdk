@@ -13,16 +13,30 @@ import com.google.errorprone.annotations.Keep
  */
 
 
-sealed class Resource<T> {
-    class Success<T>(val result: T) : Resource<T>()
-    class Error<T>(val code: Int? = 500, val message: String? = "") : Resource<T>()
-    class Loading<T> : Resource<T>()
+sealed class Resource<out T> {
+    data class Success<out T>(val result: T) : Resource<T>()
+    data class Error<out T>(val code: Int? = 500, val message: String? = "") : Resource<T>()
+    class Loading<out T> : Resource<T>() {
+        override fun equals(other: Any?): Boolean = other is Loading<*>
+        override fun hashCode(): Int = Loading::class.java.hashCode()
+        override fun toString(): String = "Loading()"
+    }
 }
 
 sealed class ResourceState {
-    class Success : ResourceState()
-    class Error(val code: Int? = 500, val message: String? = "") : ResourceState()
-    class Loading : ResourceState()
+    class Success : ResourceState() {
+        override fun equals(other: Any?): Boolean = other is Success
+        override fun hashCode(): Int = Success::class.java.hashCode()
+        override fun toString(): String = "Success()"
+    }
+
+    data class Error(val code: Int? = 500, val message: String? = "") : ResourceState()
+
+    class Loading : ResourceState() {
+        override fun equals(other: Any?): Boolean = other is Loading
+        override fun hashCode(): Int = Loading::class.java.hashCode()
+        override fun toString(): String = "Loading()"
+    }
 }
 
 sealed class DownloadResource {

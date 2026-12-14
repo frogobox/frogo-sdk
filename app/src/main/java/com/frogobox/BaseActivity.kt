@@ -1,12 +1,9 @@
 package com.frogobox
 
 import androidx.viewbinding.ViewBinding
-import androidx.viewpager2.widget.ViewPager2
 import com.frogobox.sdk.delegate.preference.PreferenceDelegates
 import com.frogobox.sdk.delegate.preference.PreferenceDelegatesImpl
 import com.frogobox.sdk.view.FrogoBindActivity
-import com.google.android.material.tabs.TabLayout
-import com.google.android.material.tabs.TabLayoutMediator
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -39,21 +36,6 @@ abstract class BaseActivity<VB : ViewBinding> : FrogoBindActivity<VB>() {
 
     override fun setupDebugMode(): Boolean {
         return BuildConfig.DEBUG
-    }
-
-    override fun setupContentView() {
-        super.setupContentView()
-        setContentView(binding.root)
-    }
-
-    protected fun setupTabTitles(
-        tabLayout: TabLayout,
-        viewPager2: ViewPager2,
-        titles: MutableList<String>,
-    ) {
-        TabLayoutMediator(tabLayout, viewPager2) { tab: TabLayout.Tab, position: Int ->
-            tab.text = titles[position]
-        }.attach()
     }
 
 }

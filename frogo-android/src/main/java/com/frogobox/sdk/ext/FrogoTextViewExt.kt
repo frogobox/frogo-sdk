@@ -3,7 +3,7 @@ package com.frogobox.sdk.ext
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 
 
 /**
@@ -26,7 +26,7 @@ fun TextView.toText(): String {
 }
 
 fun TextView.copyToClipboard() {
-    val cm: ClipboardManager = this.context.getSystemService(AppCompatActivity.CLIPBOARD_SERVICE) as ClipboardManager
+    val cm = ContextCompat.getSystemService(this.context, ClipboardManager::class.java) ?: return
     cm.setPrimaryClip(
         ClipData(
             "text",

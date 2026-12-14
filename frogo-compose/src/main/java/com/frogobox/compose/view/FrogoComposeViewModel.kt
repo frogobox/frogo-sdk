@@ -69,5 +69,10 @@ abstract class FrogoComposeStateViewModel<STATE, EFFECT>(
     protected fun tryEmitEffect(effect: EFFECT): Boolean {
         return _uiEffect.trySend(effect).isSuccess
     }
+
+    override fun onCleared() {
+        super.onCleared()
+        _uiEffect.close()
+    }
 }
 

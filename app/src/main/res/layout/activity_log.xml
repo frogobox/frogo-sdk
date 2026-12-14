@@ -9,26 +9,26 @@
         android:id="@+id/btn_frogolog"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Summon FrogoLog" />
+        android:text="@string/btn_summon_frogolog" />
 
     <Button
         android:id="@+id/btn_frogolog_toast"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Summon FrogoLog with Toast" />
+        android:text="@string/btn_summon_frogolog_toast" />
 
     <Button
         android:id="@+id/btn_flog"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="20dp"
-        android:text="Summon FLog" />
+        android:text="@string/btn_summon_flog" />
 
     <Button
         android:id="@+id/btn_flog_toast"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Summon FLog with Toast" />
+        android:text="@string/btn_summon_flog_toast" />
 
 
 </LinearLayout>

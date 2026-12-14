@@ -1,11 +1,14 @@
 package com.frogobox.sdk.view
 
+import com.frogobox.sdk.test.MainDispatcherRule
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 data class TestState(val count: Int = 0)
@@ -27,8 +30,10 @@ class SampleStateViewModel : FrogoStateViewModel<TestState, TestEffect>(TestStat
     }
 }
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class FrogoStateViewModelTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
 
     @Test
     fun testInitialState() {
@@ -62,6 +67,14 @@ class FrogoStateViewModelTest {
     fun testTryEmitEffect() {
         val viewModel = SampleStateViewModel()
         val success = viewModel.triggerTryEffect("Hello")
-        org.junit.Assert.assertTrue(success)
+        assertTrue(success)
+    }
+
+    @Test
+    fun testEmitEffectDeliversViaUiEffect() = runTest {
+        val viewModel = SampleStateViewModel()
+        viewModel.triggerEffect("Hello Effect")
+        val delivered = viewModel.uiEffect.first()
+        assertEquals(TestEffect.ShowToast("Hello Effect"), delivered)
     }
 }

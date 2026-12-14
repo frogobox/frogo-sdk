@@ -25,6 +25,13 @@ interface PiracyDelegates : PiracyVerifyDelegates, PiracyCheckRootDelegates {
 
     fun setupPiracyDelegatesDebug(isDebug: Boolean)
 
+    fun setupSigningCertificates(vararg certificates: String) {}
+
+    fun setupUnauthorizedAppBlockPrefs(
+        preferencesName: String = "license_checker",
+        preferenceName: String = "block"
+    ) {}
+
     fun connectPiracyChecker(callback: PiracyCallback? = null)
 
     fun showPiracedDialog(message: PiracyMessage, callback: PiracyCallback? = null)

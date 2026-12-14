@@ -1,31 +1,26 @@
 package com.frogobox.appsdk.main
 
 import android.os.Bundle
+import android.widget.Toast
+import com.frogobox.BuildConfig
+import com.frogobox.R
 import com.frogobox.appsdk.log.LogActivity
-import com.frogobox.appsdk.news.NewsActivity
-import com.frogobox.appsdk.news.result.NewsResultActivity
 import com.frogobox.appsdk.notification.simple.MainNotifActivity
 import com.frogobox.appsdk.piracy.KotlinActivity
 import com.frogobox.appsdk.piracy.PiracyMainActivity
 import com.frogobox.appsdk.viewpager.VPagerActivity
 import com.frogobox.databinding.ActivityMainFrogoSdkBinding
-import com.frogobox.sdk.ext.showLogD
 import com.frogobox.sdk.ext.startActivityExt
 import com.frogobox.sdk.ui.FrogoAboutUsActivity
 import com.frogobox.sdk.ui.FrogoWebViewActivity
 
 class MainSDKActivity : CoreMainActivity<ActivityMainFrogoSdkBinding>() {
 
-    private val tes: String by lazy {
-        singlePref.getPrefString("test")
-    }
-
     override fun setupViewBinding(): ActivityMainFrogoSdkBinding {
         return ActivityMainFrogoSdkBinding.inflate(layoutInflater)
     }
 
     override fun setupViewModel() {
-        showLogD<MainSDKActivity>(tes)
     }
 
     override fun onCreateExt(savedInstanceState: Bundle?) {
@@ -41,14 +36,6 @@ class MainSDKActivity : CoreMainActivity<ActivityMainFrogoSdkBinding>() {
                 startActivityExt<MainNotifActivity>()
             }
 
-            btnMenuNews.setOnClickListener {
-                startActivityExt<NewsActivity>()
-            }
-
-            btnMenuNewsResult.setOnClickListener {
-                startActivityExt<NewsResultActivity>()
-            }
-
             btnMenuJavaActivity.setOnClickListener {
                 startActivityExt<MainJavaActivity>()
             }
@@ -58,7 +45,15 @@ class MainSDKActivity : CoreMainActivity<ActivityMainFrogoSdkBinding>() {
             }
 
             btnError.setOnClickListener {
-                throw RuntimeException("I'm a cool exception and I crashed the main thread!")
+                if (BuildConfig.DEBUG) {
+                    throw RuntimeException("I'm a cool exception and I crashed the main thread!")
+                } else {
+                    Toast.makeText(
+                        this@MainSDKActivity,
+                        R.string.debug_only_feature,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
 
             btnWebviewFrogobox.setOnClickListener {

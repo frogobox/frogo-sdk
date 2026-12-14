@@ -3,15 +3,11 @@ package com.frogobox.compose.view
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 
 /**
  * Pure Jetpack Compose Base Activity extending [ComponentActivity].
@@ -48,10 +44,10 @@ abstract class FrogoComponentActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setupEnableEdgeToEdge()
-        setupDoOnBackPressedExt()
         setupDelegates()
         setupViewModel()
         onCreateExt(savedInstanceState)
+        setupDoOnBackPressedExt()
         setContent {
             SetupCompose()
         }
@@ -86,14 +82,10 @@ abstract class FrogoComponentActivity : ComponentActivity() {
 
     /** Setup modern back press listener with lifecycle handling */
     open fun setupDoOnBackPressedExt() {
-        if (isBackPressFinishEnabled) {
-            onBackPressedDispatcher.addCallback(
-                this,
-                object : OnBackPressedCallback(true) {
-                    override fun handleOnBackPressed() = doOnBackPressedExt()
-                }
-            )
-        }
+        registerBackPressFinishExt(
+            isEnabled = { isBackPressFinishEnabled },
+            onBackPressed = ::doOnBackPressedExt
+        )
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -117,21 +109,12 @@ abstract class FrogoComponentActivity : ComponentActivity() {
     // ---------------------------------------------------------------------------------------------
     /** Force fullscreen mode */
     open fun setupFullScreen() {
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            systemBarsBehavior =
-                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            hide(WindowInsetsCompat.Type.systemBars())
-        }
+        applyFullScreenSystemUi()
     }
 
     /** Hide system bars (immersive mode) */
     open fun setupHideSystemUI() {
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowInsetsControllerCompat(window, window.decorView).apply {
-            hide(WindowInsetsCompat.Type.systemBars())
-            systemBarsBehavior =
-                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
+        applyHideSystemUi()
     }
 
     // ---------------------------------------------------------------------------------------------

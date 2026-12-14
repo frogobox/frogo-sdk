@@ -8,14 +8,14 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerInParent="true"
-        android:text="TextView" />
+        android:text="@string/text_sample_view" />
 
     <Button
         android:id="@+id/btn_transition"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_below="@id/textView"
-        android:text="click for transition"
+        android:text="@string/btn_click_for_transition"
         android:layout_marginTop="@dimen/frogo_dimen_16dp"
         android:layout_centerHorizontal="true" />
 

@@ -65,7 +65,8 @@ private fun FrogoListCardContainer(
             .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
     }
 
-    val boxModifier = widthModifier
+    val boxModifier = modifier
+        .then(widthModifier)
         .shadow(elevation = 2.dp, shape = cardShape)
         .clip(cardShape)
         .background(
@@ -80,7 +81,6 @@ private fun FrogoListCardContainer(
             }
         )
         .padding(16.dp)
-        .then(modifier)
 
     Box(modifier = boxModifier) {
         content()

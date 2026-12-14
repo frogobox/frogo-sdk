@@ -1,6 +1,7 @@
 package com.frogobox.sdk.test
 
 import com.frogobox.sdk.delegate.preference.PreferenceDelegates
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Fast in-memory implementation of [PreferenceDelegates] for unit tests.
@@ -12,7 +13,7 @@ import com.frogobox.sdk.delegate.preference.PreferenceDelegates
  */
 class FakePreferenceDelegates : PreferenceDelegates {
 
-    private val storage = mutableMapOf<String, Any>()
+    private val storage = ConcurrentHashMap<String, Any>()
 
     override fun savePrefFloat(key: String, value: Float) {
         storage[key] = value
@@ -69,19 +70,20 @@ class FakePreferenceDelegates : PreferenceDelegates {
 
     override fun <T> save(key: String, value: T) {
         if (value != null) {
-            storage[key] = value as Any
+            storage[key] = value
         } else {
             storage.remove(key)
         }
     }
 
     override fun <T> get(key: String, defaultValue: T): T {
-        val stored = storage[key] ?: return defaultValue
-        val clazz = (defaultValue as Any).javaClass
+        val nonNullDefault = defaultValue ?: error("defaultValue must not be null for generic get()")
+        val stored = storage[key] ?: return nonNullDefault
+        val clazz = nonNullDefault.javaClass
         return if (clazz.isInstance(stored)) {
-            clazz.cast(stored) as T
+            clazz.cast(stored) ?: nonNullDefault
         } else {
-            defaultValue
+            nonNullDefault
         }
     }
 }

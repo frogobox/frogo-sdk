@@ -12,9 +12,12 @@ class AccelerationInitializer(
 
     override fun initParticle(p: Particle?, r: Random?) {
         if (p == null || r == null) return
-        var angle = mMinAngle.toFloat()
-        if (mMaxAngle != mMinAngle) {
-            angle = (r.nextInt(mMaxAngle - mMinAngle) + mMinAngle).toFloat()
+        val minAngle = minOf(mMinAngle, mMaxAngle)
+        val maxAngle = maxOf(mMinAngle, mMaxAngle)
+        val angle = if (maxAngle == minAngle) {
+            minAngle.toFloat()
+        } else {
+            (r.nextInt(maxAngle - minAngle) + minAngle).toFloat()
         }
         val angleInRads = (angle * Math.PI / 180f).toFloat()
         val value = r.nextFloat() * (mMaxValue - mMinValue) + mMinValue

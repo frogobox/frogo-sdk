@@ -5,9 +5,11 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
+import androidx.core.app.NotificationCompat
+import androidx.core.os.BundleCompat
 import com.frogobox.BaseActivity
+import com.frogobox.R
 import com.frogobox.databinding.ActivityStackNotifBinding
-import com.frogobox.sdk.notification.FrogoNotifInboxStyleListener
 import com.frogobox.sdk.notification.FrogoNotification
 
 class StackNotifActivity : BaseActivity<ActivityStackNotifBinding>() {
@@ -18,6 +20,9 @@ class StackNotifActivity : BaseActivity<ActivityStackNotifBinding>() {
         private const val MAX_NOTIFICATION = 2
         private const val CHANNEL_ID = "channel_01"
         private const val CHANNEL_NAME = "frogobox_channel"
+        private const val SUMMARY_EMAIL = "mail@frogobox.com"
+        private const val KEY_ID_NOTIFICATION = "key_id_notification"
+        private const val KEY_STACK_NOTIF = "key_stack_notif"
     }
 
     private var idNotification = 0
@@ -34,14 +39,28 @@ class StackNotifActivity : BaseActivity<ActivityStackNotifBinding>() {
 
     override fun onCreateExt(savedInstanceState: Bundle?) {
         super.onCreateExt(savedInstanceState)
+        if (savedInstanceState != null) {
+            idNotification = savedInstanceState.getInt(KEY_ID_NOTIFICATION, 0)
+            BundleCompat.getParcelableArrayList(
+                savedInstanceState,
+                KEY_STACK_NOTIF,
+                NotificationItem::class.java
+            )?.let { restored ->
+                stackNotif.clear()
+                stackNotif.addAll(restored)
+            }
+        }
         setupDetailActivity("Stack Notif")
         binding.apply {
             btnSend.setOnClickListener {
                 val sender = edtSender.text.toString()
                 val message = edtMessage.text.toString()
                 if (sender.isEmpty() || message.isEmpty()) {
-                    Toast.makeText(this@StackNotifActivity, "Data harus diisi", Toast.LENGTH_SHORT)
-                        .show()
+                    Toast.makeText(
+                        this@StackNotifActivity,
+                        R.string.error_empty_stack_notif_fields,
+                        Toast.LENGTH_SHORT
+                    ).show()
                 } else {
                     stackNotif.add(NotificationItem(idNotification, sender, message))
                     sendNotif()
@@ -49,13 +68,18 @@ class StackNotifActivity : BaseActivity<ActivityStackNotifBinding>() {
                     edtSender.setText("")
                     edtMessage.setText("")
 
-                    //tutup keyboard ketika tombol diklik
                     val methodManager =
-                        getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
-                    methodManager.hideSoftInputFromWindow(edtMessage.windowToken, 0)
+                        getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager
+                    methodManager?.hideSoftInputFromWindow(edtMessage.windowToken, 0)
                 }
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(KEY_ID_NOTIFICATION, idNotification)
+        outState.putParcelableArrayList(KEY_STACK_NOTIF, stackNotif)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -71,7 +95,7 @@ class StackNotifActivity : BaseActivity<ActivityStackNotifBinding>() {
             this,
             NOTIFICATION_REQUEST_CODE,
             intent,
-            PendingIntent.FLAG_MUTABLE
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val frogoNotification = FrogoNotification.Inject(this)
@@ -84,44 +108,32 @@ class StackNotifActivity : BaseActivity<ActivityStackNotifBinding>() {
 
         // Check if NotificationID is smaller than Max Notif
         if (idNotification < MAX_NOTIFICATION) {
-
-            stackNotif[idNotification].message?.let {
+            val currentItem = stackNotif.getOrNull(idNotification)
+            currentItem?.message?.let { message ->
                 frogoNotification
-                    .setContentTitle("New Email from " + stackNotif[idNotification].sender)
-                    .setContentText(it)
+                    .setContentTitle("New Email from ${currentItem.sender}")
+                    .setContentText(message)
                     .setLargeIcon(com.frogobox.sdk.R.drawable.ic_frogo_notif)
             }
-
         } else {
+            val emailCount = stackNotif.size
+            val inboxStyle = NotificationCompat.InboxStyle()
+                .setBigContentTitle("$emailCount new emails")
+                .setSummaryText(SUMMARY_EMAIL)
+            stackNotif.forEach { item ->
+                inboxStyle.addLine("New Email from ${item.sender}: ${item.message.orEmpty()}")
+            }
 
             frogoNotification
-                .setContentTitle("$idNotification new emails")
-                .setContentText("mail@frogobox.com")
+                .setContentTitle("$emailCount new emails")
+                .setContentText(SUMMARY_EMAIL)
                 .setGroupSummary()
-                .setupInboxStyle(object : FrogoNotifInboxStyleListener {
-                    override fun addLine1(): String {
-                        return "New Email from " + stackNotif[idNotification].sender
-                    }
-
-                    override fun addLine2(): String {
-                        return "New Email from " + stackNotif[idNotification - 1].sender
-                    }
-
-                    override fun setBigContentTitle(): String {
-                        return "$idNotification new emails"
-                    }
-
-                    override fun setSummaryText(): String {
-                        return "mail@frogobox"
-                    }
-                })
-
+                .setStyle(inboxStyle)
         }
 
         frogoNotification
             .build()
             .launch(idNotification)
-
     }
 
 }

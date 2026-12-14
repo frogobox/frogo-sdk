@@ -1,6 +1,7 @@
 package com.frogobox.composeui.template.bottomsheet
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -25,7 +26,7 @@ fun <T> FrogoListBottomSheet(
         modifier = modifier,
         sheetState = sheetState
     ) {
-        LazyColumn(modifier = Modifier.fillMaxWidth()) {
+        LazyColumn(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
             itemsIndexed(items) { index, item ->
                 itemContent(index, item)
             }

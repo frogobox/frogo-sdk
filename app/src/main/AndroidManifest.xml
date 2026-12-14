@@ -8,7 +8,9 @@
 
     <application
         android:name=".FrogoApp"
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -22,27 +24,11 @@
             android:exported="false" />
 
         <activity
-            android:name=".appsdk.news.NewsDetailActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".appsdk.news.NewsActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".appsdk.news.result.NewsResultActivity"
-            android:exported="false" />
-
-        <activity
             android:name=".appsdk.main.MainJavaActivity"
             android:exported="false" />
 
         <activity
             android:name=".appsdk.log.LogActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".appsdk.notification.simple.ManualActivity"
             android:exported="false" />
 
         <activity
@@ -92,11 +78,13 @@
 
         <activity
             android:name=".appuikit.loadingindicator.SampleFrogoLoadingIndicatorViewActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/ThemeSdk.LoadingIndicator" />
 
         <activity
             android:name=".appuikit.loadingindicator.DetailLoadingIndicatorActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/ThemeSdk.LoadingIndicator" />
 
         <activity
             android:name=".appcompose.MainComposeActivity"
@@ -124,6 +112,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".appsdk.notification.custom.NotificationService"
+            android:exported="false" />
+
+        <receiver
+            android:name=".appsdk.notification.custom.NotificationBroadcastReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".appsdk.notification.simple.MainNotifReceiver"
+            android:exported="false" />
 
     </application>
 

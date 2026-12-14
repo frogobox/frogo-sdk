@@ -2,7 +2,6 @@ package com.frogobox.ui.loadingindicator.indicators;
 
 import android.animation.ValueAnimator;
 import android.graphics.Canvas;
-import android.graphics.Matrix;
 import android.graphics.Paint;
 
 import com.frogobox.ui.loadingindicator.Indicator;
@@ -18,22 +17,11 @@ public class BallRotateIndicator extends Indicator {
 
     float degress;
 
-    private Matrix mMatrix;
-
-    public BallRotateIndicator() {
-        mMatrix = new Matrix();
-    }
-
     @Override
     public void draw(Canvas canvas, Paint paint) {
         float radius = getWidth() / 10;
         float x = getWidth() / 2;
         float y = getHeight() / 2;
-
-        /*mMatrix.preTranslate(-centerX(), -centerY());
-        mMatrix.preRotate(degress,centerX(),centerY());
-        mMatrix.postTranslate(centerX(), centerY());
-        canvas.concat(mMatrix);*/
 
         canvas.rotate(degress, centerX(), centerY());
 

@@ -1,17 +1,18 @@
 package com.frogobox.compose.view
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 
 abstract class FrogoComposeNavActivity : FrogoComposeActivity() {
 
-    protected lateinit var navController: NavHostController
+    protected var navController: NavHostController? = null
 
     @Composable
     override fun SetupCompose() {
         val controller = rememberNavController()
-        androidx.compose.runtime.SideEffect {
+        SideEffect {
             navController = controller
         }
         SetupNavigation(controller)

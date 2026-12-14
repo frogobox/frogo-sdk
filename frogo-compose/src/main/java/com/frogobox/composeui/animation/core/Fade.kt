@@ -100,8 +100,8 @@ object Fade : IFade {
 
     override fun OutRight(view: View): AnimatorSet {
         val width = view.width.toFloat()
-        val object1 = ObjectAnimator.ofFloat(view, "alpha", 0f, 1f)
-        val object2 = ObjectAnimator.ofFloat(view, "translationX", width / 4f, 0f)
+        val object1 = ObjectAnimator.ofFloat(view, "alpha", 1f, 0f)
+        val object2 = ObjectAnimator.ofFloat(view, "translationX", 0f, width / 4f)
         return AnimatorSet().apply {
             playTogether(object1, object2)
         }

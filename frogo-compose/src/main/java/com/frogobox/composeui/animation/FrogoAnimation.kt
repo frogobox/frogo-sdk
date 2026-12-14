@@ -39,6 +39,7 @@ package com.frogobox.composeui.animation
 
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.view.animation.LinearInterpolator
 
 class FrogoAnimation : IFrogoAnimation {
@@ -49,7 +50,7 @@ class FrogoAnimation : IFrogoAnimation {
     private var mRepeatCount = ObjectAnimator.INFINITE
     private var mRepeatMode = ObjectAnimator.RESTART
 
-    private lateinit var animatorSet: AnimatorSet
+    private var animatorSet: AnimatorSet? = null
 
     override fun setAnimation(animatorSet: AnimatorSet) {
         this.animatorSet = animatorSet
@@ -75,19 +76,22 @@ class FrogoAnimation : IFrogoAnimation {
 
     override fun setRepeatModeRestart() {
         usingRepeatMode = true
+        mRepeatMode = ObjectAnimator.RESTART
     }
 
     override fun start() {
-        animatorSet.apply {
+        val currentSet = animatorSet ?: return
+        currentSet.apply {
             duration = du
             interpolator = LinearInterpolator()
-            childAnimations.forEach {
-                val animator = it as ObjectAnimator
-                if (isRepeated) {
-                    animator.repeatCount = mRepeatCount
-                }
-                if (usingRepeatMode) {
-                    animator.repeatMode = mRepeatMode
+            childAnimations.forEach { animator ->
+                if (animator is ValueAnimator) {
+                    if (isRepeated) {
+                        animator.repeatCount = mRepeatCount
+                    }
+                    if (usingRepeatMode) {
+                        animator.repeatMode = mRepeatMode
+                    }
                 }
             }
         }.start()

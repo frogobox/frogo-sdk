@@ -1,7 +1,13 @@
 package com.frogobox.composeui.widget
 
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.progressSemantics
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -26,21 +32,25 @@ import com.frogobox.composeui.loadingindicator.FrogoLoadingIndicatorView
 fun FrogoLoadingIndicator(
     modifier: Modifier = Modifier,
     indicatorName: String = "BallPulseIndicator",
-    indicatorColor: Color = Color.White,
+    indicatorColor: Color = MaterialTheme.colorScheme.primary,
     size: Dp = 48.dp
 ) {
+    var lastIndicatorName by remember { mutableStateOf<String?>(null) }
+
     AndroidView(
         factory = { context ->
             FrogoLoadingIndicatorView(context).apply {
-                tag = indicatorName
+                lastIndicatorName = indicatorName
                 setIndicator(indicatorName)
                 setIndicatorColor(indicatorColor.toArgb())
             }
         },
-        modifier = modifier.size(size),
+        modifier = modifier
+            .size(size)
+            .progressSemantics(),
         update = { view ->
-            if (view.tag != indicatorName) {
-                view.tag = indicatorName
+            if (lastIndicatorName != indicatorName) {
+                lastIndicatorName = indicatorName
                 view.setIndicator(indicatorName)
             }
             view.setIndicatorColor(indicatorColor.toArgb())

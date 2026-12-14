@@ -1,6 +1,7 @@
 package com.frogobox.sdk.view
 
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
@@ -116,7 +117,8 @@ abstract class FrogoActivity : AppCompatActivity() {
     // ---------------------------------------------------------------------------------------------
     // Setup Hooks — override freely in subclasses
     // ---------------------------------------------------------------------------------------------
-    open fun setupDebugMode(): Boolean = true
+    open fun setupDebugMode(): Boolean =
+        (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
     open fun setupSetOnApplyWindowInsetsListener() {}
     open fun setupPiracyMode() {}
     open fun setupDelegates() {}
@@ -146,12 +148,12 @@ abstract class FrogoActivity : AppCompatActivity() {
     // ---------------------------------------------------------------------------------------------
     // Menu Handling
     // ---------------------------------------------------------------------------------------------
-    override fun onCreateOptionsMenu(menu: Menu): Boolean = true
+    override fun onCreateOptionsMenu(menu: Menu): Boolean = super.onCreateOptionsMenu(menu)
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             android.R.id.home -> {
-                doOnBackPressedExt()
+                onBackPressedDispatcher.onBackPressed()
                 true
             }
             else -> super.onOptionsItemSelected(item)

@@ -10,8 +10,10 @@ import com.frogobox.sdk.piracychecker.utils.buildUnlicensedDialog
 class PiracyCheckerDialog : DialogFragment() {
 
     fun show(context: Context) {
-        (context as? AppCompatActivity)?.let {
-            show(it.supportFragmentManager, TAG)
+        (context as? AppCompatActivity)?.let { activity ->
+            if (!activity.isFinishing && !activity.isDestroyed && !activity.supportFragmentManager.isStateSaved) {
+                show(activity.supportFragmentManager, TAG)
+            }
         }
     }
 

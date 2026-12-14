@@ -3,6 +3,7 @@ package com.frogobox.sdk.widget.zoomimageview
 import android.content.Context
 import android.graphics.Matrix
 import android.graphics.PointF
+import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
@@ -50,6 +51,7 @@ class ZoomImageView @JvmOverloads constructor(
     protected var origHeight = 0f
     private var oldMeasuredWidth = 0
     private var oldMeasuredHeight = 0
+    private var needsFitToView = true
     private var mScaleDetector: ScaleGestureDetector? = null
 
     init {
@@ -173,19 +175,47 @@ class ZoomImageView @JvmOverloads constructor(
         }
     }
 
+    override fun setImageDrawable(drawable: Drawable?) {
+        super.setImageDrawable(drawable)
+        saveScale = 1f
+        needsFitToView = true
+        if (viewWidth > 0 && viewHeight > 0) {
+            fitImageToView()
+        }
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        viewWidth = width
+        viewHeight = height
+        if ((changed || needsFitToView) && viewWidth > 0 && viewHeight > 0) {
+            fitImageToView()
+        }
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         viewWidth = MeasureSpec.getSize(widthMeasureSpec)
         viewHeight = MeasureSpec.getSize(heightMeasureSpec)
 
-        if ((oldMeasuredWidth == viewWidth && oldMeasuredHeight == viewHeight) || viewWidth == 0 || viewHeight == 0) return
+        if ((!needsFitToView && oldMeasuredWidth == viewWidth && oldMeasuredHeight == viewHeight) ||
+            viewWidth == 0 ||
+            viewHeight == 0
+        ) {
+            return
+        }
         oldMeasuredHeight = viewHeight
         oldMeasuredWidth = viewWidth
+        fitImageToView()
+    }
+
+    private fun fitImageToView() {
+        if (viewWidth == 0 || viewHeight == 0) return
         if (saveScale == 1f) {
-            val drawable = drawable
-            if (drawable == null || drawable.intrinsicWidth == 0 || drawable.intrinsicHeight == 0) return
-            val bmWidth = drawable.intrinsicWidth
-            val bmHeight = drawable.intrinsicHeight
+            val d = drawable
+            if (d == null || d.intrinsicWidth <= 0 || d.intrinsicHeight <= 0) return
+            val bmWidth = d.intrinsicWidth
+            val bmHeight = d.intrinsicHeight
             val scaleX = viewWidth.toFloat() / bmWidth.toFloat()
             val scaleY = viewHeight.toFloat() / bmHeight.toFloat()
             val scale = min(scaleX, scaleY)
@@ -199,6 +229,7 @@ class ZoomImageView @JvmOverloads constructor(
             origWidth = viewWidth - 2 * redundantXSpace
             origHeight = viewHeight - 2 * redundantYSpace
             imageMatrix = currentMatrix
+            needsFitToView = false
         }
         fixTrans()
     }

@@ -31,12 +31,7 @@ fun FrogoCoilImage(
     val request = androidx.compose.runtime.remember(context, imageUrl, crossfadeEnabled, crossfadeDuration) {
         ImageRequest.Builder(context)
             .data(imageUrl)
-            .crossfade(crossfadeEnabled)
-            .apply {
-                if (crossfadeEnabled) {
-                    crossfade(crossfadeDuration)
-                }
-            }
+            .crossfade(if (crossfadeEnabled) crossfadeDuration.coerceAtLeast(1) else 0)
             .build()
     }
 
@@ -47,8 +42,8 @@ fun FrogoCoilImage(
         placeholder = placeholder,
         error = error,
         contentScale = contentScale,
-        onLoading = { onLoading?.invoke() },
-        onSuccess = { onSuccess?.invoke() },
-        onError = { onError?.invoke() }
+        onLoading = onLoading?.let { cb -> { cb() } },
+        onSuccess = onSuccess?.let { cb -> { cb() } },
+        onError = onError?.let { cb -> { cb() } }
     )
 }

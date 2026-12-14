@@ -57,7 +57,8 @@ public class BallGridBeatIndicator extends Indicator {
             ValueAnimator alphaAnim = ValueAnimator.ofInt(255, 168, 255);
             alphaAnim.setDuration(durations[i]);
             alphaAnim.setRepeatCount(-1);
-            alphaAnim.setStartDelay(delays[i]);
+            int delay = delays[i];
+            alphaAnim.setStartDelay(delay >= 0 ? delay : Math.max(0, durations[i] + delay));
             addUpdateListener(alphaAnim, animation -> {
                 alphas[index] = (int) animation.getAnimatedValue();
                 postInvalidate();

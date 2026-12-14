@@ -13,84 +13,70 @@
             android:id="@+id/btn_menu_notif"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Frogo Notification" />
+            android:text="@string/btn_menu_notif" />
 
         <Button
             android:id="@+id/btn_menu_log"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Frogo Log" />
+            android:text="@string/btn_menu_log" />
 
         <Button
             android:id="@+id/btn_menu_java_activity"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Main Java Activity" />
-
-        <Button
-            android:id="@+id/btn_menu_news"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="News API" />
-
-        <Button
-            android:id="@+id/btn_menu_news_result"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="News API Result" />
+            android:text="@string/btn_menu_java_activity" />
 
         <Button
             android:id="@+id/btn_menu_view_pager_2"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="View Pager 2" />
+            android:text="@string/btn_menu_view_pager_2" />
 
         <Button
             android:id="@+id/btn_error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Error Crash" />
+            android:text="@string/btn_error_crash" />
 
         <Button
             android:id="@+id/btn_piracy_kotlin"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Piracy Checker (Kotlin)" />
+            android:text="@string/btn_piracy_kotlin" />
 
         <Button
             android:id="@+id/btn_piracy_main"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Piracy Checker (Main)" />
+            android:text="@string/btn_piracy_main" />
 
         <Button
             android:id="@+id/btn_webview_frogobox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Frogobox Github Page" />
+            android:text="@string/btn_webview_frogobox" />
 
         <Button
             android:id="@+id/btn_webview_amirisback"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Amirisback Github Page" />
+            android:text="@string/btn_webview_amirisback" />
 
         <Button
             android:id="@+id/btn_about_us"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="About Us" />
+            android:text="@string/btn_about_us" />
 
 
     </LinearLayout>

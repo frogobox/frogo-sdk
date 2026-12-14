@@ -16,7 +16,7 @@ class NotificationService : Service() {
         private const val KEY_REPLY = "key_reply_message"
         const val REPLY_ACTION = "com.frogobox.notification.directreply.REPLY_ACTION"
         const val CHANNEL_ID = "channel_01"
-        val CHANNEL_NAME: CharSequence = "frogobox channel"
+        const val CHANNEL_NAME: String = "frogobox channel"
 
         fun getReplyMessage(intent: Intent): CharSequence? {
             val remoteInput = RemoteInput.getResultsFromIntent(intent)
@@ -43,7 +43,7 @@ class NotificationService : Service() {
 
         FrogoNotification.Inject(this)
             .setChannelId(CHANNEL_ID)
-            .setChannelName(CHANNEL_NAME as String)
+            .setChannelName(CHANNEL_NAME)
             .setSmallIcon(com.frogobox.sdk.R.drawable.ic_frogo_notif)
             .setContentTitle(getString(R.string.notif_title))
             .setContentText(getString(R.string.notif_content))
@@ -79,23 +79,21 @@ class NotificationService : Service() {
     }
 
     private fun getReplyPendingIntent(): PendingIntent {
-        val intent: Intent
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            intent = NotificationBroadcastReceiver.getReplyMessageIntent(
-                this,
-                mNotificationId,
-                mMessageId
-            )
-            PendingIntent.getBroadcast(
-                applicationContext,
-                100,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT
-            )
+        val intent = NotificationBroadcastReceiver.getReplyMessageIntent(
+            this,
+            mNotificationId,
+            mMessageId
+        )
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
         } else {
-            intent = ReplyActivity.getReplyMessageIntent(this, mNotificationId, mMessageId)
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            PendingIntent.getActivity(this, 100, intent, PendingIntent.FLAG_MUTABLE)
+            PendingIntent.FLAG_UPDATE_CURRENT
         }
+        return PendingIntent.getBroadcast(
+            applicationContext,
+            100,
+            intent,
+            flags
+        )
     }
 }

@@ -2,6 +2,7 @@ package com.frogobox.sdk
 
 import android.app.Activity
 import android.app.Application
+import android.content.pm.ApplicationInfo
 import cat.ereza.customactivityoncrash.config.CaocConfig
 import com.frogobox.sdk.ui.FrogoCustomCrashActivity
 
@@ -24,7 +25,7 @@ abstract class FrogoApplication : Application() {
     open fun onCreateExt() {}
 
     open fun isDebugMode(): Boolean {
-        return true
+        return (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
     }
 
     open fun setupCAOC() {

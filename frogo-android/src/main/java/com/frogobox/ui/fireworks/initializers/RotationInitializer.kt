@@ -10,8 +10,10 @@ class RotationInitializer(
 
     override fun initParticle(p: Particle?, r: Random?) {
         if (p == null || r == null) return
+        val minAngle = minOf(mMinAngle, mMaxAngle)
+        val maxAngle = maxOf(mMinAngle, mMaxAngle)
         p.mInitialRotation =
-            if (mMinAngle == mMaxAngle) mMinAngle.toFloat() else (r.nextInt(mMaxAngle - mMinAngle) + mMinAngle).toFloat()
+            if (minAngle == maxAngle) minAngle.toFloat() else (r.nextInt(maxAngle - minAngle) + minAngle).toFloat()
     }
 
 }
