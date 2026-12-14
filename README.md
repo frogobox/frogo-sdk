@@ -27,7 +27,7 @@
 ## 📌 Latest Release
 
 ```text
-$version_release = 4.0.1
+$version_release = 4.0.2
 ```
 
 ### What's New in v4.0.0 (from v3.0.13)
@@ -93,7 +93,7 @@ dependencyResolutionManagement {
 
 ```toml
 [versions]
-frogoSdk = "4.0.1"
+frogoSdk = "4.0.2"
 
 [libraries]
 # Full bundle
@@ -120,12 +120,12 @@ dependencies {
 ```kotlin
 dependencies {
     // Complete SDK
-    implementation("com.github.frogobox:frogo-sdk:4.0.1")
+    implementation("com.github.frogobox:frogo-sdk:4.0.2")
 
     // Or specific modular dependencies (recommended)
-    implementation("com.github.frogobox.frogo-sdk:frogo-compose:4.0.1")
-    implementation("com.github.frogobox.frogo-sdk:frogo-android:4.0.1")
-    implementation("com.github.frogobox.frogo-sdk:frogo-core:4.0.1")
+    implementation("com.github.frogobox.frogo-sdk:frogo-compose:4.0.2")
+    implementation("com.github.frogobox.frogo-sdk:frogo-android:4.0.2")
+    implementation("com.github.frogobox.frogo-sdk:frogo-core:4.0.2")
 }
 ```
 
